@@ -52,16 +52,10 @@ function Sparkline({ exerciseName, data, valueKey, color, label, fmt, showTip, h
   const comparisonVals = comparisonDays.map(d => d.value);
   if (presentDays.length === 0) {
     return (
-      <div style={{ marginBottom: 14 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
-          <span className="ui-label">{label}</span>
-          <span style={{ color: T.disabled, fontFamily: T.mono, fontSize: 10 }}>—</span>
-        </div>
-        <div style={{ height: 38, display: "flex", alignItems: "center", justifyContent: "center", color: T.disabled, fontFamily: T.mono, fontSize: 10, border: `1px dashed ${T.cardBorder}`, borderRadius: 4 }}>{allTime ? "no history yet" : "no data in last 30 days"}</div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 5 }}>
-          <span style={{ color: T.disabled, fontFamily: T.mono, fontSize: 9 }}>{allTime ? "—" : dateLabel}</span>
-          <span style={{ color: T.accentLight, fontFamily: T.mono, fontSize: 9, fontWeight: 800 }}>Today</span>
-        </div>
+      // Nothing to plot: one quiet line, not an empty chart frame with an axis.
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+        <span className="ui-label">{label}</span>
+        <span style={{ color: T.disabled, fontFamily: T.mono, fontSize: 10 }}>{allTime ? "no history yet" : "no data in last 30 days"}</span>
       </div>
     );
   }

@@ -253,6 +253,9 @@ button { font-family: inherit; }
 .history-best-date { color: #9CA3AF; font: 9px var(--suite-font-mono); text-align: right; }
 .history-full-log > summary { cursor: pointer; color: #9CA3AF; padding: 10px 0; font: 10px var(--suite-font-mono); }
 
+.nav-summary { margin: 2px 0 0 22px; color: #9CA3AF; font: 500 11px var(--suite-font-mono); cursor: pointer; }
+.ex-note { margin: 6px 0 0; color: #9CA3AF; font-size: 12.5px; line-height: 1.45; cursor: pointer; }
+.ex-note[data-clamped] { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .nav-chips { margin-top: 6px; }
 .nav-set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 4px; }
 .nav-set-grid button:focus-visible { outline: 2px solid #93C5FD; outline-offset: 2px; }

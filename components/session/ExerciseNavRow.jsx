@@ -5,6 +5,18 @@ import { isResolvedSet } from "@/lib/legacy/session-mutations";
 
 // ─── file: workout-session-nav-row.js ───
 
+/** "4 × 62 lb" — the collapsed row's one-line plan: working-set count and the
+ * load of the next set still to do (the top set once everything is logged). */
+function navRowSummary(exercise) {
+  const work = exercise.sets.filter(set => set.kind !== "warmup");
+  if (!work.length) return null;
+  const next = work.find(set => !isResolvedSet(set)) || work[work.length - 1];
+  const d = navSetDisplay(next, exercise);
+  const count = `${work.length} set${work.length === 1 ? "" : "s"}`;
+  if (d.repsOnly || !d.lb) return count;
+  return `${count} × ${d.lb}${d.lb === "BW" || /^S\d/.test(String(d.lb)) ? "" : " lb"}`;
+}
+
 function ExerciseNavRow({ i, exercises, shownIdx, currentIdx, onSelect, onSelectSet, onSwapExercise, swapOpenIdx, setSwapOpenIdx, showAllFamilies, setShowAllFamilies }) {
   const e = exercises[i];
   const doneWork = e.sets.filter(isResolvedSet).length;
@@ -20,6 +32,9 @@ function ExerciseNavRow({ i, exercises, shownIdx, currentIdx, onSelect, onSelect
   const workLogged = e.sets.some(s => s.completed && s.kind === "work");
   const swapOpen = swapOpenIdx === i;
   
+  const expanded = i === shownIdx || i === currentIdx;
+  const summary = expanded ? null : navRowSummary(e);
+
   const nameColor = status === "skipped" ? T.muted : T.strong;
 
   const STATUS_COLOR = { done: T.green, current: T.accentLight, skipped: T.disabled, upcoming: T.faint };
@@ -209,7 +224,12 @@ function ExerciseNavRow({ i, exercises, shownIdx, currentIdx, onSelect, onSelect
         );
       })()}
 
-      {!e.skipped && chipRow(e)}
+      {/* Only the exercise you are on (or looking at) spells out every set.
+          The rest collapse to one line, so the rail reads as a list of
+          exercises instead of a wall of numbers. */}
+      {!e.skipped && (expanded ? chipRow(e) : summary && (
+        <div className="nav-summary" onClick={() => onSelect(i)}>{summary}</div>
+      ))}
     </div>
   );
 }

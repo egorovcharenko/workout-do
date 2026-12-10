@@ -5,7 +5,6 @@ import { SetCard, setStripLabel, setTargetSummary } from "./SetCard";
 import { RirSelector } from "./RirSelector";
 import { RestTimer } from "./RestTimer";
 import { ActiveSetBlock } from "./ActiveSetBlock";
-import { DurationReadout } from "./DurationReadout";
 import { ProgressionBanner } from "./ProgressionBanner";
 
 // ─── file: workout-session-exercise-card.js ───
@@ -13,6 +12,8 @@ import { ProgressionBanner } from "./ProgressionBanner";
 function ExerciseCardContent({ exercise, sessionTimes, durationMeta, supersetTag, embedded, rest, onRestAdd, onRestSkip, onRestToggle, onPickWeight, onApplyLoadProgression, onPickBodyweight, onPickGrip, onToggleBand, onClearBands, onLogReps, onPickRir, lastLoggedSet, onPickLastRir, onSkipExercise, onSwapExercise, onReopenSet, onAddSet, onRemoveSet, onSkipSet, onRemoveWarmup }) {
   const [showAllFamilies, setShowAllFamilies] = useState(false);
   const [showVariants, setShowVariants] = useState(false);
+  const [showNote, setShowNote] = useState(false);
+  const [showMore, setShowMore] = useState(false);
   const currentFamilyName = getSwapGroupName(exercise.name) || "Other";
 
   const swapGroup = getSwapGroup(exercise.name);
@@ -70,13 +71,12 @@ function ExerciseCardContent({ exercise, sessionTimes, durationMeta, supersetTag
               )}
               {exercise.name}
             </h2>
-            <span className="compact-hide" style={{ display: "contents" }}>
-              <DurationReadout meta={durationMeta} variant="card" />
-            </span>
-            {/* Coaching cues used to render only for superset members, so form
-                notes on an ordinary exercise were written but never shown. */}
+            {/* Coaching cue: one line until tapped, so it stays available
+                without pushing the set you are logging down the page. The
+                per-exercise time estimate is gone; the header has the total. */}
             {exercise.note && (
-              <p style={{ margin: "6px 0 0", color: T.muted, fontSize: 12.5, lineHeight: 1.45 }}>{exercise.note}</p>
+              <p className="ex-note" data-clamped={showNote ? undefined : ""} title={showNote ? undefined : "Show the full note"}
+                onClick={() => setShowNote(open => !open)}>{exercise.note}</p>
             )}
           </div>
           {hasVariants && (
@@ -294,12 +294,13 @@ function ExerciseCardContent({ exercise, sessionTimes, durationMeta, supersetTag
         {embedded && hasVariants && footerBtn(showVariants ? "Hide variants" : "Swap variant", () => setShowVariants(!showVariants))}
         {footerBtn("Add set", onAddSet)}
         {footerBtn("Skip set", onSkipSet, !canSkip)}
-        {footerBtn("Skip exercise", onSkipExercise)}
-        {/* Destructive, and it used to sit right beside "Add set". */}
-        {footerBtn("Remove set", onRemoveSet, !canRemove)}
-        <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
+        {/* The rarely used and destructive actions wait behind "More". */}
+        <div style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {showMore && footerBtn("Skip exercise", onSkipExercise)}
+          {showMore && footerBtn("Remove set", onRemoveSet, !canRemove)}
           {/* Offer removing the warm-up ramp once past it. */}
-          {hasWarmup && !warmupActive && footerBtn("Skip warm-up", onRemoveWarmup)}
+          {showMore && hasWarmup && !warmupActive && footerBtn("Skip warm-up", onRemoveWarmup)}
+          {footerBtn(showMore ? "Less" : "More…", () => setShowMore(open => !open))}
         </div>
       </div>
     </div>
