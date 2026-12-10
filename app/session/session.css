@@ -156,14 +156,6 @@ button { font-family: inherit; }
   .active-set-block { padding: 6px 12px !important; margin-top: 6px !important; margin-bottom: 2px !important; }
   .asb-set-label { margin-bottom: 4px !important; }
   .asb-last { padding: 6px 12px !important; }
-  /* Long prescription notes collapse to one line; full text lives in the
-     program template and the tall-viewport layout. */
-  .ex-note {
-    margin: 4px 0 0 !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   /* Left rail: tighter rows and a narrower exercise image so the whole list
      fits without its own scrollbar. Per-exercise durations hide (compact-hide);
      progress lives in the rail header bar and per-row underlines instead. */
@@ -254,8 +246,6 @@ button { font-family: inherit; }
 .history-full-log > summary { cursor: pointer; color: #9CA3AF; padding: 10px 0; font: 10px var(--suite-font-mono); }
 
 .nav-summary { margin: 2px 0 0 22px; color: #9CA3AF; font: 500 11px var(--suite-font-mono); cursor: pointer; }
-.ex-note { margin: 6px 0 0; color: #9CA3AF; font-size: 12.5px; line-height: 1.45; cursor: pointer; }
-.ex-note[data-clamped] { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .nav-chips { margin-top: 6px; }
 .nav-set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 4px; }
 .nav-set-grid button:focus-visible { outline: 2px solid #93C5FD; outline-offset: 2px; }

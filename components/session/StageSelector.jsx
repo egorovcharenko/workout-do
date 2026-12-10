@@ -123,7 +123,6 @@ function StageSelector({ stages, selected, last, attempts = [], requiredSets = 2
           );
         })}
       </div>
-      <p className={styles.applyNote}>Stage changes apply to every unfinished working set.</p>
     </section>
   );
 }

@@ -24,13 +24,6 @@
 
 .header span,
 .repRule span,
-.applyNote {
-  color: #6b7280;
-  font: 800 9px ui-monospace, Menlo, monospace;
-  letter-spacing: .7px;
-  text-transform: uppercase;
-}
-
 .header strong {
   color: #dbeafe;
   font: 750 13px/1.2 ui-monospace, Menlo, monospace;
@@ -404,12 +397,6 @@
 
 .stageReady .stageMarkers i:last-child {
   color: #6ee7b7;
-}
-
-.applyNote {
-  margin: 6px 1px 0;
-  font-size: 7px;
-  text-align: right;
 }
 
 .compact {

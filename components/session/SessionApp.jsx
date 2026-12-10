@@ -579,8 +579,6 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
                               </span>
                             </div>
                           </div>
-                          {m.e.note && ( <p style={{ margin: "5px 0 0", color: T.muted, fontSize: 12, lineHeight: 1.4 }}>{m.e.note}</p>
-                          )}
                           {card}
                         </div> ); }
                     const total = m.e.sets.length;

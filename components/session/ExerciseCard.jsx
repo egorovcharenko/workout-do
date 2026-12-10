@@ -12,7 +12,6 @@ import { ProgressionBanner } from "./ProgressionBanner";
 function ExerciseCardContent({ exercise, sessionTimes, durationMeta, supersetTag, embedded, rest, onRestAdd, onRestSkip, onRestToggle, onPickWeight, onApplyLoadProgression, onPickBodyweight, onPickGrip, onToggleBand, onClearBands, onLogReps, onPickRir, lastLoggedSet, onPickLastRir, onSkipExercise, onSwapExercise, onReopenSet, onAddSet, onRemoveSet, onSkipSet, onRemoveWarmup }) {
   const [showAllFamilies, setShowAllFamilies] = useState(false);
   const [showVariants, setShowVariants] = useState(false);
-  const [showNote, setShowNote] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const currentFamilyName = getSwapGroupName(exercise.name) || "Other";
 
@@ -71,13 +70,6 @@ function ExerciseCardContent({ exercise, sessionTimes, durationMeta, supersetTag
               )}
               {exercise.name}
             </h2>
-            {/* Coaching cue: one line until tapped, so it stays available
-                without pushing the set you are logging down the page. The
-                per-exercise time estimate is gone; the header has the total. */}
-            {exercise.note && (
-              <p className="ex-note" data-clamped={showNote ? undefined : ""} title={showNote ? undefined : "Show the full note"}
-                onClick={() => setShowNote(open => !open)}>{exercise.note}</p>
-            )}
           </div>
           {hasVariants && (
             <button
