@@ -282,7 +282,7 @@ test('set cards and the rep picker render distinct previous, target and suggeste
   assert.equal((html.match(/aria-label="Log /g) || []).length, 20);
   const card = renderToStaticMarkup(React.createElement(SetCard, { s: guided.sets[0], idx: 0, exercise: guided }));
   assert.doesNotMatch(card, /Target/);
-  assert.match(card, /Suggested <strong>7<\/strong>/);
+  assert.doesNotMatch(card, /Suggested/);
   assert.doesNotMatch(card, />Last .*?>5<\/strong>/);
   assert.deepEqual(chosen, []);
   const button = reps.RepCell({ n: 8, isSuggested: false, onClick: () => chosen.push(8) });
