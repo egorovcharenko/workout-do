@@ -250,11 +250,6 @@ function StatsPane({ exercise, history, statHistory, sessionId, sessionDate, sta
         position: "relative",
       }}
     >
-      <div style={{ marginBottom: 12 }}>
-        <div className="ui-label" style={{ marginBottom: 4 }}>Stats</div>
-        <div style={{ color: T.strong, fontSize: 16, fontWeight: 800, letterSpacing: -0.3, lineHeight: 1.2 }}>{exercise.name}</div>
-      </div>
-
       <Section label="Volume · last 30 days">
         <Sparkline exerciseName={exercise.name} data={volumes} valueKey="value" color="#C084FC"
           label={volumeUnit === "reps" ? "Working reps" : "Working-set volume"} perWorkout

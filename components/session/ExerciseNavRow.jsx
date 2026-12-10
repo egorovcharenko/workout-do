@@ -1,6 +1,6 @@
 "use client";
 import { T, SWAP_GROUPS, getSwapGroup, getSwapGroupName } from "@/lib/legacy/shared";
-import { navSetDisplay, SetChip } from "./NavChip";
+import { navSetDisplay } from "./NavChip";
 import { isResolvedSet } from "@/lib/legacy/session-mutations";
 
 // ─── file: workout-session-nav-row.js ───
@@ -17,7 +17,7 @@ function navRowSummary(exercise) {
   return `${count} × ${d.lb}${d.lb === "BW" || /^S\d/.test(String(d.lb)) ? "" : " lb"}`;
 }
 
-function ExerciseNavRow({ i, exercises, shownIdx, currentIdx, onSelect, onSelectSet, onSwapExercise, swapOpenIdx, setSwapOpenIdx, showAllFamilies, setShowAllFamilies }) {
+function ExerciseNavRow({ i, exercises, shownIdx, currentIdx, onSelect, onSwapExercise, swapOpenIdx, setSwapOpenIdx, showAllFamilies, setShowAllFamilies }) {
   const e = exercises[i];
   const doneWork = e.sets.filter(isResolvedSet).length;
   const allDone = e.sets.length > 0 && e.sets.every(isResolvedSet);
@@ -32,8 +32,9 @@ function ExerciseNavRow({ i, exercises, shownIdx, currentIdx, onSelect, onSelect
   const workLogged = e.sets.some(s => s.completed && s.kind === "work");
   const swapOpen = swapOpenIdx === i;
   
-  const expanded = i === shownIdx || i === currentIdx;
-  const summary = expanded ? null : navRowSummary(e);
+  // The rail is a plain list: every exercise is one line. The set-by-set
+  // detail lives in the exercise card, which already shows the same sets.
+  const summary = navRowSummary(e);
 
   const nameColor = status === "skipped" ? T.muted : T.strong;
 
@@ -64,30 +65,6 @@ function ExerciseNavRow({ i, exercises, shownIdx, currentIdx, onSelect, onSelect
     }}>{tag}</span>
   );
 
-  const chipRow = (exercise) => (
-    <div className="nav-chips">
-      {[{ warmup: true, label: "Warm-up" }, { warmup: false, label: "Working sets" }].map(group => {
-        const sets = exercise.sets.map((set, index) => ({ set, index }))
-          .filter(({ set }) => (set.kind === "warmup") === group.warmup);
-        if (!sets.length) return null;
-        return (
-          <div className="nav-set-group" key={group.label}>
-            <div className="nav-set-label">{group.label}</div>
-            <div className="nav-set-grid">
-              {sets.map(({ set, index }) => (
-                <SetChip key={index} k={index} d={navSetDisplay(set, exercise)}
-                  onClick={(ev) => {
-                    ev.stopPropagation();
-                    if (onSelectSet) onSelectSet(i, index);
-                  }} />
-              ))}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-
   return (
     <div className="nav-row" style={{ padding: "8px 10px", position: "relative" }}>
       <div onClick={() => onSelect(i)} role="button" style={{
@@ -103,7 +80,7 @@ function ExerciseNavRow({ i, exercises, shownIdx, currentIdx, onSelect, onSelect
             {e.name}
           </span>
         </div>
-        {hasVariants && iconBox({
+        {hasVariants && i === shownIdx && iconBox({
           glyph: "⇄", active: swapOpen, title: "Swap variant",
           onClick: (ev) => { ev.stopPropagation(); setSwapOpenIdx(o => o === i ? null : i); },
         })}
@@ -224,12 +201,9 @@ function ExerciseNavRow({ i, exercises, shownIdx, currentIdx, onSelect, onSelect
         );
       })()}
 
-      {/* Only the exercise you are on (or looking at) spells out every set.
-          The rest collapse to one line, so the rail reads as a list of
-          exercises instead of a wall of numbers. */}
-      {!e.skipped && (expanded ? chipRow(e) : summary && (
+      {!e.skipped && summary && (
         <div className="nav-summary" onClick={() => onSelect(i)}>{summary}</div>
-      ))}
+      )}
     </div>
   );
 }
