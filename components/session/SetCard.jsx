@@ -110,7 +110,6 @@ function SetCard({ s, idx, exercise, onReopenSet, dur }) {
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 6 }}>
       <span style={{ color: isSkipped ? T.muted : isWarm ? T.amber : isCurrent ? T.accentLight : T.faint, fontFamily: T.mono, fontSize: 9, fontWeight: 800, letterSpacing: 0.7, textDecoration: isSkipped ? "line-through" : "none" }}>
         {isSkipped ? "× " : ""}{setStripLabel(s, exercise.sets)}
-        {!s.completed && (guidance?.rangeLabel || guidance?.rirLabel) && <span style={{ color: T.muted, marginLeft: 5, fontSize: 10, fontFamily: "var(--suite-font-sans)", fontWeight: 500, letterSpacing: 0 }}>Target</span>}
       </span>
       {(() => {
         const targetRange = s.targetRepRange;
@@ -148,7 +147,6 @@ function SetCard({ s, idx, exercise, onReopenSet, dur }) {
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, fontFamily: T.mono, fontSize: 10 }}>
         <span title={previous ? `${previous.date} · ${previous.workout}` : undefined} style={{ color: T.muted }}>Last <strong style={{ color: T.text, fontWeight: 700 }}>{previous && !previous.comparable ? previous.label : lastReps ?? "—"}</strong>{lastReps != null && (!previous || previous.comparable) ? " reps" : ""}</span>
         {!s.completed && guidance?.rirLabel && guidance.rangeLabel && <span style={{ color: T.accentLight }}>{guidance.rirLabel} RIR</span>}
-        {!s.completed && guidance?.suggested != null && <span style={{ color: T.accentLight }}>Suggested <strong>{guidance.suggested}</strong></span>}
         {s.completed && s.rir != null && <span style={{ color: T.accentLight, whiteSpace: "nowrap" }}>{s.rir.replace("-", "–")} RIR</span>}
         {s.completed && <span style={{ color: deltaColor, fontWeight: 700 }}>
           {deltaText}
