@@ -70,7 +70,7 @@ function ExerciseCardContent({ exercise, sessionTimes, durationMeta, supersetTag
                 }}>{supersetTag}</span>
               )}
               {exercise.name}
-              <EquipmentIcon equipment={exercise.equipment} size={18} style={{ marginLeft: 8, verticalAlign: "-3px" }} />
+              <EquipmentIcon exercise={exercise} size={18} style={{ marginLeft: 8, verticalAlign: "-3px" }} />
             </h2>
           </div>
           {hasVariants && (

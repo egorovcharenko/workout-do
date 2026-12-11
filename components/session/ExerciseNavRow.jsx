@@ -81,7 +81,7 @@ function ExerciseNavRow({ i, exercises, shownIdx, currentIdx, onSelect, onSwapEx
             {e.name}
           </span>
         </div>
-        <EquipmentIcon equipment={e.equipment} size={15} />
+        <EquipmentIcon exercise={e} size={15} />
         {hasVariants && i === shownIdx && iconBox({
           glyph: "⇄", active: swapOpen, title: "Swap variant",
           onClick: (ev) => { ev.stopPropagation(); setSwapOpenIdx(o => o === i ? null : i); },
