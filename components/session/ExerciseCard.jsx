@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { T, SWAP_GROUPS, getSwapGroup, getSwapGroupName } from "@/lib/legacy/shared";
 import { SetCard, setStripLabel, setTargetSummary } from "./SetCard";
+import { EquipmentIcon } from "./EquipmentIcon";
 import { RirSelector } from "./RirSelector";
 import { RestTimer } from "./RestTimer";
 import { ActiveSetBlock } from "./ActiveSetBlock";
@@ -69,6 +70,7 @@ function ExerciseCardContent({ exercise, sessionTimes, durationMeta, supersetTag
                 }}>{supersetTag}</span>
               )}
               {exercise.name}
+              <EquipmentIcon equipment={exercise.equipment} size={18} style={{ marginLeft: 8, verticalAlign: "-3px" }} />
             </h2>
           </div>
           {hasVariants && (

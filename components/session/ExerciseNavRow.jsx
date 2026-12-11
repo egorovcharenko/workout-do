@@ -1,6 +1,7 @@
 "use client";
 import { T, SWAP_GROUPS, getSwapGroup, getSwapGroupName } from "@/lib/legacy/shared";
 import { navSetDisplay } from "./NavChip";
+import { EquipmentIcon } from "./EquipmentIcon";
 import { isResolvedSet } from "@/lib/legacy/session-mutations";
 
 // ─── file: workout-session-nav-row.js ───
@@ -80,6 +81,7 @@ function ExerciseNavRow({ i, exercises, shownIdx, currentIdx, onSelect, onSwapEx
             {e.name}
           </span>
         </div>
+        <EquipmentIcon equipment={e.equipment} size={15} />
         {hasVariants && i === shownIdx && iconBox({
           glyph: "⇄", active: swapOpen, title: "Swap variant",
           onClick: (ev) => { ev.stopPropagation(); setSwapOpenIdx(o => o === i ? null : i); },
