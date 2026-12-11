@@ -108,7 +108,7 @@ test('cable and dumbbell accessories progress with reserve confirmation while al
   // two-stack lift reports the load it really was.
   for (const [name, id, weight, reps, seeded, expected] of [
     ['Cable Tricep Pushdowns','strength-accessories-2',55,12,55,56],
-    ['Low Row','strength-b',65,12,130,131],
+    ['Low Row','strength-b',65,12,65,66],
     ['Incline Cable Curls','strength-accessories-2',20,15,20,21],
   ]) {
     const w = getWorkout(id);
@@ -250,10 +250,10 @@ test('cable chest fly starts Shrugs Focus pulling both sides and progresses all 
   assert.equal(e.rest, 75);
   assert.equal(shared.findExerciseConfig(name).equipment, 'cable');
   assert.equal(cable.cableSides(name), 2);
-  assert.equal(cable.effectiveExerciseWeight(name, 10), 10);
+  assert.equal(cable.effectiveExerciseWeight(name, 10), 20);
   assert.equal(e.sets.length, 4);
   assert.equal(e.sets[0].kind, 'warmup');
-  assert.equal(e.sets[0].weight, 20);
+  assert.equal(e.sets[0].weight, 10);
   assert.deepEqual(plain(e.sets[0].repGuidance.range), [10,10]);
   const working = e.sets.filter(s => s.kind === 'work');
   assert.deepEqual(plain(working.map(s => s.repGuidance.range)), [[12,20],[12,20],[12,20]]);
@@ -263,8 +263,8 @@ test('cable chest fly starts Shrugs Focus pulling both sides and progresses all 
     const prev = session(w.name, '2026-09-18', reps.map((r,i) => row(name,i+1,10,r,{rir:'1-2'})), {state_json:JSON.stringify({trainingBlock:run})});
     const offer = guide(w, [prev])[0].sets.find(s => s.kind === 'work').repGuidance.loadProgression;
     assert.equal(offer.ready, ready);
-    // 10 per stack is 20 lb across both arms; the machine adds 2 lb at a time.
-    assert.equal(offer.weight, 22);
+    // 10 per handle, as the machine shows it; it adds 1 lb per handle at a time.
+    assert.equal(offer.weight, 11);
   }
 });
 

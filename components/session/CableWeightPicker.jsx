@@ -5,6 +5,8 @@ import {
   CABLE_SIDE_MAX,
   CABLE_WEIGHT_STEP,
   cableSides,
+  cableHandles,
+  cableMode,
   cableWeightBounds,
   cableWeightPerSide,
   clampCableWeight,
@@ -48,8 +50,11 @@ function LoadGauge({ loadedCount }) {
 }
 
 function CableWeightPicker({ exerciseName, value, onPick, compact = false }) {
-  const sides = cableSides(exerciseName);
-  const bothSides = sides === 2;
+  // The machine's own two modes: a barbell-mode number is the total, a
+  // single-side number is what one cable carries.
+  const barbell = cableMode(exerciseName) === "barbell";
+  const handles = cableHandles(exerciseName);
+  const sides = barbell || handles === 2 ? 2 : cableSides(exerciseName);
   const bounds = cableWeightBounds(exerciseName);
   const requested = Number(value) || 0;
   const weight = clampCableWeight(requested, exerciseName);
@@ -87,7 +92,7 @@ function CableWeightPicker({ exerciseName, value, onPick, compact = false }) {
     pickWeight(weight + delta);
   };
 
-  const sidesLabel = bothSides ? "both sides" : "per side";
+  const sidesLabel = barbell ? "barbell" : "single side";
 
   return (
     <section className={`${styles.selector}${compact ? ` ${styles.compact}` : ""}`}>
@@ -95,7 +100,7 @@ function CableWeightPicker({ exerciseName, value, onPick, compact = false }) {
         <div
           className={styles.towers}
           role="img"
-          aria-label={bothSides ? "Both sides of the machine" : "One side of the machine"}
+          aria-label={sides === 2 ? "Both sides of the machine" : "One side of the machine"}
         >
           {Array.from({ length: sides }, (_, index) => <LoadGauge key={index} loadedCount={loadedCount} />)}
         </div>
@@ -126,9 +131,14 @@ function CableWeightPicker({ exerciseName, value, onPick, compact = false }) {
             </button>
           </div>
 
-          {bothSides && (
+          {barbell && (
             <div className={styles.formula}>
               {formatWeight(weight)} lb total = <strong>{formatWeight(perSide)} lb per side</strong>
+            </div>
+          )}
+          {handles === 2 && (
+            <div className={styles.formula}>
+              {formatWeight(weight)} lb each handle = <strong>{formatWeight(weight * 2)} lb total</strong>
             </div>
           )}
 

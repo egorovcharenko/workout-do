@@ -17,6 +17,9 @@ import {
   storedExerciseInputWeight,
   usesPerStackCableWeight,
   usesSideCableWeight,
+  cableHandles,
+  cableMode,
+  usesHandleCableWeight,
 } from "../lib/legacy/cable-stack.js";
 import { calcSet1RM, calcStoredSet1RM } from "../lib/legacy/standards.js";
 
@@ -75,9 +78,9 @@ test("cable lifts are recognized even without equipment metadata", () => {
   assert.equal(isCableExercise("Dumbbell Row", "dumbbell"), false);
 });
 
-test("a weight entered today is already the load", () => {
+test("a weight entered today counts both cables on a two-handle lift", () => {
   assert.equal(effectiveExerciseWeight("Lat Pulldown", 140), 140);
-  assert.equal(effectiveExerciseWeight("Low Row", 100), 100);
+  assert.equal(effectiveExerciseWeight("Low Row", 100), 200);
   assert.equal(effectiveExerciseWeight("Cable Chest Press", 120), 120);
   assert.equal(effectiveExerciseWeight("Calf Raises", 70), 70);
 });
@@ -168,4 +171,46 @@ test("historical scoring no longer lets a legacy deload beat a stronger current 
   assert.equal(legacyDeload, 95);
   assert.equal(Math.round(currentSet), 147);
   assert.ok(currentSet > legacyDeload);
+});
+
+// The Gym Monster's own modes: a barbell-mode number is the total, a
+// single-side number is what one cable carries.
+test("each cable lift runs in the machine's barbell or single-side mode", () => {
+  for (const name of ["Lat Pulldown", "Cable Tricep Pushdowns", "Overhead Tricep Extension"]) {
+    assert.equal(cableMode(name), "barbell", name);
+    assert.equal(cableHandles(name), 1, name);
+    assert.deepEqual(cableWeightBounds(name), { min: 8, max: 260 }, name);
+  }
+  for (const name of ["Cable Chest Fly", "Low Row", "Neutral-Grip Lat Pulldown"]) {
+    assert.equal(cableMode(name), "side", name);
+    assert.equal(cableHandles(name), 2, name);
+    assert.deepEqual(cableWeightBounds(name), { min: 8, max: 130 }, name);
+  }
+  for (const name of ["Single-Arm Cable Rear Delt Fly", "Calf Raises", "Cable Chest Press", "Incline Cable Curls"]) {
+    assert.equal(cableMode(name), "side", name);
+    assert.equal(cableHandles(name), 1, name);
+  }
+  assert.equal(cableWeightPerSide(200, "Lat Pulldown"), 100);
+  assert.equal(cableWeightPerSide(31, "Cable Chest Fly"), 31);
+});
+
+test("handle-mode sessions store the machine's number; older totals convert to it", () => {
+  const handle = { date: "2026-12-12", cable_weight_mode: "handle" };
+  const sides = { date: "2026-11-20", cable_weight_mode: "sides" };
+  const perStack = { date: "2026-10-31", cable_weight_mode: "per_stack" };
+  assert.equal(usesHandleCableWeight(handle), true);
+  assert.equal(usesHandleCableWeight(sides), false);
+  // 31 per handle today, 62 total last month and 31 per stack before that are
+  // the same 62 lb of load, and all seed the selector with 31.
+  assert.equal(effectiveStoredExerciseWeight("Cable Chest Fly", 31, handle), 62);
+  assert.equal(effectiveStoredExerciseWeight("Cable Chest Fly", 62, sides), 62);
+  assert.equal(effectiveStoredExerciseWeight("Cable Chest Fly", 31, perStack), 62);
+  for (const [weight, session] of [[31, handle], [62, sides], [31, perStack]]) {
+    assert.equal(storedExerciseInputWeight("Cable Chest Fly", weight, session), 31);
+  }
+  assert.equal(storedExerciseInputWeight("Low Row", 65, perStack), 65);
+  // Barbell-mode and one-arm lifts read the same under every model.
+  assert.equal(effectiveStoredExerciseWeight("Lat Pulldown", 130, handle), 130);
+  assert.equal(storedExerciseInputWeight("Lat Pulldown", 65, perStack), 130);
+  assert.equal(effectiveStoredExerciseWeight("Bayesian Cable Curl", 18, handle), 18);
 });

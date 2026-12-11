@@ -358,7 +358,8 @@ export async function saveSession(
         duration_sec: data.duration_sec ?? 0,
         notes: data.notes ?? "",
         is_deload: data.is_deload ? 1 : 0,
-        cable_weight_mode: "sides",
+        // cable_weight_mode is left as the session was created: its earlier
+        // sets were entered under that model and must keep reading that way.
         ...(data.state_json !== undefined && data.state_json !== null
           ? { state_json: data.state_json }
           : {}),
@@ -384,7 +385,7 @@ export async function saveSession(
     created_at: nowIso,
     state_json: data.state_json ?? null,
     is_deload: data.is_deload ? 1 : 0,
-    cable_weight_mode: "sides",
+    cable_weight_mode: "handle",
     sets,
   };
   await setDoc(ref, docData);
