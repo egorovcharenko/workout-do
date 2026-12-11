@@ -1,21 +1,11 @@
 "use client";
 import { findExerciseConfig } from "@/lib/legacy/shared";
 
-// Where the exercise happens: the Gym Monster (cable) or the rack (barbell).
-// Free weights, bands and bodyweight get no icon.
+// A text tag for where the exercise happens: the Gym Monster or the rack.
+// Free weights, bands and bodyweight get none.
 const KINDS = {
-  cable: {
-    label: "Gym Monster",
-    color: "#60A5FA",
-    // Two cable columns on a platform, a handle hanging from each.
-    paths: ["M5 3v15M19 3v15M3 20h18", "M5 5h3v6M19 5h-3v6", "M6.5 11h3M14.5 11h3"],
-  },
-  barbell: {
-    label: "Rack",
-    color: "#FBBF24",
-    // Two uprights with a loaded bar resting across them.
-    paths: ["M7 3v18M17 3v18M5 21h4M15 21h4", "M2 9h20", "M4 6.5v5M20 6.5v5"],
-  },
+  cable: { label: "Gym Monster", tag: "MONSTER", color: "#93C5FD", bg: "rgba(59,130,246,0.14)", border: "rgba(96,165,250,0.35)" },
+  barbell: { label: "Rack", tag: "RACK", color: "#FCD34D", bg: "rgba(251,191,36,0.12)", border: "rgba(251,191,36,0.35)" },
 };
 
 /** "cable" (Gym Monster), "barbell" (rack) or null. The session's own
@@ -25,7 +15,8 @@ function equipmentKind(exercise) {
   if (!exercise) return null;
   const name = String(exercise.name || "");
   if (/dumbbell|\bDB\b/i.test(name)) return null;
-  if (exercise.isBarbell || /barbell/i.test(name)) return "barbell";
+  // The lat pulldown station is part of the rack, not the Gym Monster.
+  if (exercise.isBarbell || /barbell|lat pulldown/i.test(name)) return "barbell";
   const equipment = exercise.equipment || findExerciseConfig(name)?.equipment;
   return equipment === "cable" || equipment === "barbell" ? equipment : null;
 }
@@ -34,13 +25,11 @@ function EquipmentIcon({ exercise, size = 16, style }) {
   const kind = KINDS[equipmentKind(exercise)];
   if (!kind) return null;
   return (
-    <span role="img" aria-label={kind.label} title={kind.label}
-      style={{ display: "inline-flex", flexShrink: 0, color: kind.color, ...style }}>
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        {kind.paths.map(d => <path key={d} d={d} />)}
-      </svg>
-    </span>
+    <span title={kind.label} style={{
+      display: "inline-block", flexShrink: 0, padding: "2px 6px", borderRadius: 5,
+      fontFamily: "var(--suite-font-mono)", fontSize: size >= 18 ? 10 : 9, fontWeight: 800, letterSpacing: 0.6, lineHeight: 1.3,
+      color: kind.color, background: kind.bg, border: `1px solid ${kind.border}`, ...style,
+    }}>{kind.tag}</span>
   );
 }
 

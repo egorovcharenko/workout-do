@@ -13,7 +13,9 @@ test('Gym Monster for cable lifts, rack for barbell lifts, nothing for the rest'
   assert.equal(kind('Barbell Back Squat'), 'barbell');
   assert.equal(kind('Barbell Bench Press · Heavy'), 'barbell');
   assert.equal(kind('Standing Overhead Press'), 'barbell');
-  assert.equal(kind('Lat Pulldown'), 'cable');
+  assert.equal(kind('Lat Pulldown'), 'barbell');
+  assert.equal(kind('Neutral-Grip Lat Pulldown'), 'barbell');
+  assert.equal(kind('Low Row'), 'cable');
   assert.equal(kind('Single-Arm Cable Rear Delt Fly'), 'cable');
   assert.equal(kind('Dumbbell Hammer Curls'), null);
   assert.equal(kind('Pull-Ups'), null);
