@@ -25,7 +25,7 @@
     "Bent-Over Barbell Rows": sprite("barbell", 1, 1),
     "Bulgarian Split Squat": sprite("legs-arms", 0, 0),
     "Cable Torso Rotation": sprite("cable", 1, 0),
-    "Dragon Fly Progression": "/exercises/dragon-fly/strict-dragon-fly.png",
+    "Dragon Flags": "/exercises/dragon-fly/strict-dragon-fly.png",
     "Surf Pop-Up": "/exercises/surf-pop-up-two-step.png",
     "Calf Raises": sprite("barbell", 2, 2),
     "Dips": sprite("cable", 1, 2),

@@ -1,3 +1,5 @@
+import { savedSetsForExercise } from "../lib/legacy/exercise-renames.js";
+import { mergeTemplateAndSavedSet } from "../lib/legacy/exercise-history.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { equipmentKind, setupFor } from "../lib/home-gym.js";
@@ -20,7 +22,7 @@ test("saved Speediance lifts retain sets and order without borrowing barbell loa
     const names = [name, "Bench-Supported Cable Wrist Curls", "Dragon Fly Progression", "Decline Abs Crunches"];
     const exercises = names.map(name => ({ name, sets: Array(4).fill([6,10]), rest: 90, warmups: [] }));
     const workout = programWorkouts({ program_builder: { version: 2, workouts: { [id]: { exercises } } } }).find(w => w.id === id);
-    assert.deepEqual(workout.exercises.map(ex => ex.name), names);
+    assert.deepEqual(workout.exercises.map(ex => ex.name), names.map(n => n === "Dragon Fly Progression" ? "Dragon Flags" : n));
     const lift = workout.exercises[0];
     assert.equal(lift.equipment, "cable");
     assert.deepEqual(lift.defaultWork, [null,null,null,null]);
@@ -28,4 +30,17 @@ test("saved Speediance lifts retain sets and order without borrowing barbell loa
     assert.equal(cableMode(name), "barbell");
     assert.equal(setupFor(lift), "Floor · long bar");
   }
+});
+
+test("Dragon Flags reopen completed sets without the old stage", () => {
+  const name = "Dragon Flags";
+  const saved = { "Dragon Fly Progression": [{ completed: true, reps: 7, grip: "single-leg" }] };
+  const [set] = savedSetsForExercise(saved, name);
+  const restored = mergeTemplateAndSavedSet(name, { name, kind: "work", setNumber: 1 }, set);
+  assert.equal(restored.completed, true);
+  assert.equal(restored.reps, 7);
+  assert.equal(restored.grip, null);
+  assert.equal(restored.saveExerciseName, name);
+  assert.equal(exerciseLibrary().get(name).repsOnly, true);
+  assert.equal(exerciseLibrary().get(name).stages, undefined);
 });

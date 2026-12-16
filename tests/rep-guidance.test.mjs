@@ -151,18 +151,18 @@ test('current, unfinished, future and older-run sessions are excluded; the lates
   assert.equal(normal.repGuidance.previous.reps, 8);
 });
 
-test('band assistance and different dragon-fly stages do not trigger last-plus-one suggestions', () => {
+test('old dragon flag stages compare by reps while band assistance stays distinct', () => {
   const past = session('past', 'Dips Focus', '2026-09-05', [
     row('Dips', 1, 145, 10, { bands_json: '[20]' }),
     row('Dragon Fly Progression', 1, 165, 8, { grip: 'tuck' }),
   ]);
   const raw = [ex('Dips', [set(1, 0)], { beltLoad: true, repsOnly: true }),
-    ex('Dragon Fly Progression', [set(1, 0, { grip: 'straddle' })], { stages: shared.DRAGONFLY_STAGES, assist: true })];
+    ex('Dragon Flags', [set(1, 0)], { repsOnly: true })];
   const result = withRepGuidance(raw, [past], { ...options, block: null });
-  for (const exercise of result) {
-    assert.equal(exercise.sets[0].repGuidance.previous.comparable, false);
-    assert.equal(exercise.sets[0].repGuidance.suggested, 5);
-  }
+  assert.equal(result[0].sets[0].repGuidance.previous.comparable, false);
+  assert.equal(result[0].sets[0].repGuidance.suggested, 5);
+  assert.equal(result[1].sets[0].repGuidance.previous.label, '8 reps');
+  assert.equal(result[1].sets[0].repGuidance.previous.comparable, true);
 });
 
 test('block pull-ups use an effort target on every set, including resumed sets with the old three-rep target', () => {
@@ -221,7 +221,7 @@ const { SetChip } = loadComponent('../components/session/NavChip.jsx', {
 const empty = () => null;
 const { ActiveSetBlock } = loadComponent('../components/session/ActiveSetBlock.jsx', {
   './RirSelector': { RirSelector: empty },
-  './Stepper': { GripSelector: empty, BandsGrid: empty }, './StageSelector': { StageSelector: empty }, './RepStrip': reps,
+  './Stepper': { GripSelector: empty, BandsGrid: empty }, './RepStrip': reps,
   './BarbellVisualizer': { BarbellVisualizer: empty }, './CableWeightPicker': { CableWeightPicker: empty },
   './WeightSelection': { EquipmentWeightSelector: empty }, './BeltPlateVisualizer': { BeltPlateVisualizer: empty },
   '@/lib/legacy/cable-stack': { isCableExercise: () => false },
@@ -355,7 +355,7 @@ test('repeated capped sets never increase a load or produce a weight prompt', ()
 test('regular workouts including restored Dips show RIR without changing existing work or rep ranges', () => {
   const regularWorkout = shared.WORKOUTS.find(w=>w.id==='micro-arms');
   const dips = ex('Dips',[set(1,25,{completed:true,reps:11,logged_at:'2026-09-07T17:30:00Z'}),set(2,25),set(3,25)],{beltLoad:true,repsOnly:true,repRange:'8-12'});
-  const dragon = ex('Dragon Fly Progression',[set(1,0,{grip:'single-leg'})],{stages:shared.DRAGONFLY_STAGES,assist:true,repRange:'3-8'});
+  const dragon = ex('Dragon Flags',[set(1,0)],{repsOnly:true,repRange:'3-8'});
   const raw = [dips,dragon]; const before=JSON.stringify(raw);
   const result=withRepGuidance(raw,[],{workout:regularWorkout,block:null,date:'2026-09-07'});
   assert.equal(result[0].sets[1].repGuidance.rirLabel,'1–2');

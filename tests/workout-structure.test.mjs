@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { calcStoredSet1RM } from "../lib/legacy/standards.js";
 
-import { DRAGONFLY_STAGES, LEGACY_WORKOUT_NAMES, SWAP_GROUPS, WORKOUTS } from "../lib/legacy/shared.js";
+import { LEGACY_WORKOUT_NAMES, SWAP_GROUPS, WORKOUTS } from "../lib/legacy/shared.js";
 
 test("program workouts use exercise-led focus names and preserve old aliases", () => {
   assert.deepEqual(
@@ -72,8 +72,8 @@ test("micro days close with decline crunches, add leg accessories, and drop surf
   assert.ok(delts.exercises.some((exercise) => exercise.name === "Calf Raises"));
   assert.equal(arms.exercises[arms.exercises.length - 1].name, "Decline Abs Crunches");
   assert.equal(delts.exercises[delts.exercises.length - 1].name, "Decline Abs Crunches");
-  assert.equal(arms.exercises[arms.exercises.length - 2].name, "Dragon Fly Progression");
-  assert.equal(delts.exercises[delts.exercises.length - 2].name, "Dragon Fly Progression");
+  assert.equal(arms.exercises[arms.exercises.length - 2].name, "Dragon Flags");
+  assert.equal(delts.exercises[delts.exercises.length - 2].name, "Dragon Flags");
 
   const allNames = WORKOUTS.flatMap((workout) => workout.exercises.flatMap((exercise) => [
     exercise.name,
@@ -108,14 +108,15 @@ test("hanging knee raises are absent from workouts and the exercise library", ()
   assert.equal(libraryNames.includes("Hanging Knee Raise"), false);
 });
 
-test("every dragon fly stage uses a bundled illustration", () => {
-  assert.equal(DRAGONFLY_STAGES.length, 7);
-
-  for (const stage of DRAGONFLY_STAGES) {
-    assert.match(stage.demoUrl, /^\/exercises\/dragon-fly\/.+\.png$/);
-    assert.equal(stage.demoSourceUrl, undefined);
-    assert.equal(existsSync(new URL(`../public${stage.demoUrl}`, import.meta.url)), true);
+test("dragon flags track raw reps across old stages and current sessions", () => {
+  const flags = WORKOUTS.flatMap(w => w.exercises).filter(e => e.name === "Dragon Flags");
+  assert.ok(flags.length >= 2);
+  for (const ex of flags) {
+    assert.equal(ex.repsOnly, true);
+    assert.ok(!ex.stages && !ex.assist);
   }
+  assert.equal(calcStoredSet1RM("Dragon Fly Progression", 165, 7, null, "straddle", {}), 7);
+  assert.equal(calcStoredSet1RM("Dragon Flags", 0, 7, null, null, {}), 7);
 });
 
 test("squat templates include a fourth warmup before the working sets", () => {

@@ -35,16 +35,6 @@ const WORKOUT_NAME_ALIASES: Record<string, string[]> = {
   "Shrugs Focus": ["Micro: Delts & Traps"],
 };
 
-const DRAGONFLY_STAGE_RANK: Record<string, number> = {
-  tuck: 1,
-  "single-leg": 2,
-  "tuck-extension": 3,
-  straddle: 4,
-  negatives: 5,
-  "dragon-flag": 6,
-  "dragon-fly": 7,
-};
-
 function nameVariants(workoutName: string): string[] {
   return [workoutName, ...(WORKOUT_NAME_ALIASES[workoutName] ?? [])];
 }
@@ -232,12 +222,6 @@ export async function get1RMHistory(uid: string): Promise<{
           push(wtRaw, key, beltWeight);
           volRaw.set(key, (volRaw.get(key) ?? 0) + beltWeight * reps);
         }
-        continue;
-      }
-      // Staged exercise: progress score = stage rank + reps fraction.
-      if (set.exercise === "Dragon Fly Progression") {
-        const rank = DRAGONFLY_STAGE_RANK[set.grip ?? ""] ?? 1;
-        push(ormRaw, key, Math.round((rank + Math.min(reps, 19) / 20) * 1000) / 1000);
         continue;
       }
       const w = effectiveStoredExerciseWeight(set.exercise, set.weight_lb ? Number(set.weight_lb) : 0, s);

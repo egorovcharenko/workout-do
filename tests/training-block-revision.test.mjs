@@ -51,7 +51,7 @@ test('the revised block preserves the audited full rotation without extra squat 
   assert.deepEqual(plain(arms.map(e => [e.name, e.sets.map(s => s.weight ?? null)])), [
     ['Dips', [0,25,25,25]], ['Bayesian Cable Curl', [20,20,20]], ['Single-Arm Cable Rear Delt Fly', [15,15,15]],
     ['Cable Hammer Curls', [30,30,30]], ['Overhead Tricep Extension', [35,35,35]],
-    ['Cable External Rotations', [0,0]], ['Cable Face Pulls', [20,20]], ['Dragon Fly Progression', [null,null,null]],
+    ['Cable External Rotations', [0,0]], ['Cable Face Pulls', [20,20]], ['Dragon Flags', [null,null,null]],
     ['Bench-Supported Cable Wrist Curls', [10,10]], ['Decline Abs Crunches', [null,null]],
   ]);
   assert.deepEqual(plain(work(flatten(getWorkout('strength-b')), 'Barbell RDL').map(s => s.weight)), [205,205,165]);
@@ -82,14 +82,14 @@ test('new revision history owns loads and user-added sets without reapplying the
   assert.equal(guide(w, [latest, regular]).find(e => e.name === 'Dips').sets.find(s => s.kind === 'work').repGuidance.previous.reps, 9);
 });
 
-test('legacy pull-up opener numbering maps all four actual sets and core retains its stage', () => {
+test('legacy pull-up opener numbering maps all four actual sets and core ignores its old stages', () => {
   const w = getWorkout('strength-a');
   const prev = session('Squat Focus', '2026-09-05', [5,3,3,2].map((r, n) => row('Pull-Ups', n, 0, r, { load_type: 'belt' })));
   const sets = work(guide(w, [prev]), 'Pull-Ups');
   assert.deepEqual(plain(sets.map(s => [s.weight, s.lastReps, s.repGuidance.previous.reps])), [[0,5,5],[0,3,3],[0,3,3],[0,2,2]]);
   assert.ok(sets.every(s => s.repGuidance.range == null && s.repGuidance.suggested == null));
   const core = session('Shrugs Focus', '2026-09-03', [8,8,4].map((r, n) => row('Dragon Fly Progression', n + 1, 165, r, { grip: 'single-leg' })));
-  assert.deepEqual(plain(work(flatten(getWorkout('strength-accessories-2'), [core]), 'Dragon Fly Progression').map(s => s.grip)), ['single-leg','single-leg','single-leg']);
+  assert.deepEqual(plain(work(flatten(getWorkout('strength-accessories-2'), [core]), 'Dragon Flags').map(s => s.grip ?? null)), [null,null,null]);
 });
 
 test('bench makes only the reviewed top-set adjustment and preserves the three back-offs', () => {

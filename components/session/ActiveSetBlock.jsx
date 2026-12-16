@@ -1,7 +1,6 @@
 "use client";
 import { parseRepTargetRange } from "@/lib/legacy/shared";
 import { GripSelector, BandsGrid } from "./Stepper";
-import { StageSelector } from "./StageSelector";
 import { RepStrip } from "./RepStrip";
 import { BarbellVisualizer } from "./BarbellVisualizer";
 import { CableWeightPicker } from "./CableWeightPicker";
@@ -36,15 +35,6 @@ export function EquipmentControls({ exercise, set, totalWork, onPickWeight, onPi
           last={set.lastGrip}
           attempts={exercise.stageAttempts || exercise.sets.filter((candidate) => candidate.kind === "work").map((candidate) => ({ stageId: candidate.lastGrip, reps: candidate.lastReps }))}
           requiredSets={totalWork}
-          onPick={onPickGrip}
-        />
-      )}
-
-      {stages && (
-        <StageSelector
-          stages={stages}
-          selected={set.grip}
-          last={set.lastGrip}
           onPick={onPickGrip}
         />
       )}

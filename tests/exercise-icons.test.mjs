@@ -20,7 +20,7 @@ const exerciseNames = [
   "Bent-Over Barbell Rows",
   "Bulgarian Split Squat",
   "Cable Torso Rotation",
-  "Dragon Fly Progression",
+  "Dragon Flags",
   "Surf Pop-Up",
   "Calf Raises",
   "Dips",

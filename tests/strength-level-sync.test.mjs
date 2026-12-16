@@ -76,7 +76,7 @@ test("payload keeps set order, marks warmups, converts to kg, and reports unmapp
   assert.equal(p.date, "2026-08-20");
   assert.equal(p.exercises.length, 1);
   assert.equal(p.setCount, 2);
-  assert.deepEqual(p.unmapped, ["Dragon Fly Progression"]);
+  assert.deepEqual(p.unmapped, ["Dragon Flags"]);
   const sets = p.exercises[0].sets;
   assert.equal(sets[0].warmup, true);
   assert.equal(sets[0].weight, kg(95));
@@ -113,7 +113,7 @@ test("history plan keeps only finished sessions with mapped sets, oldest first",
   );
   assert.equal(plan.unfinished, 1);
   assert.equal(plan.empty, 1);
-  assert.deepEqual(plan.unmapped, ["Dragon Fly Progression"]);
+  assert.deepEqual(plan.unmapped, ["Dragon Flags"]);
 });
 
 test("snippet embeds the workouts and dedupes by date+name against the existing list", () => {

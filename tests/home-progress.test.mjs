@@ -20,7 +20,7 @@ test('all-time progress merges workouts by exercise, retains old lifts and lates
   assert.equal(bench.date, '2026-05-01');
   assert.equal(data.trends['Barbell Bench Press'].length, 2);
   assert.equal(data.trends.Dips[0].maxWeight, 190);
-  assert.ok(data.groups.flatMap(g => g.exercises).some(ex => ex.name === 'Dragon Fly Progression'));
+  assert.ok(data.groups.flatMap(g => g.exercises).some(ex => ex.name === 'Dragon Flags'));
   assert.equal(data.timeDomain.start, Date.parse('2026-04-01'));
   const html = renderProgress(history, [], options);
   assert.equal((html.match(/<h3>Barbell Bench Press<\/h3>/g) || []).length, 1);

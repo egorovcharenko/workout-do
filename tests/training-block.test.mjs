@@ -147,12 +147,12 @@ test('a manual change survives a save and becomes the next matching workout load
   assert.ok(workSets(followingGuidance, 'Barbell Bench Press').every(s => !s.repGuidance.loadProgression));
 });
 
-test('accessories retain the existing dragon stage and start dips with the agreed belt load', () => {
+test('accessories drop legacy dragon stages and start dips with the agreed belt load', () => {
   const previous = session('Dips Focus', '2026-09-03', [{ exercise: 'Dragon Fly Progression', set_type: 'working', set_number: 1, grip: 'straddle', reps: '11', weight_lb: 165 }], { state_json: '{}' });
   const w = workout('strength-accessories-1');
   const exs = utils.flattenTemplate(w, {}, block.trainingBlockHints(w, [previous], run));
   assert.deepEqual(plain(workSets(exs, 'Dips').map(s => s.weight)), [15, 15]);
-  assert.deepEqual(plain(workSets(exs, 'Dragon Fly Progression').map(s => [s.grip, s.lastReps])), [['straddle', 5], ['straddle', 5]]);
+  assert.deepEqual(plain(workSets(exs, 'Dragon Flags').map(s => s.grip ?? null)), [null, null]);
   assert.equal(exs.flatMap(ex => ex.sets).length, 8);
 });
 
@@ -189,5 +189,5 @@ test('main-program rests: 120 s barbell lifts, 90 s other compounds, 75 s isolat
     .flatMap(w => w.exercises).map(ex => [ex.name, ex.rest]));
   for (const name of ['Barbell Back Squat', 'Barbell Bench Press', 'Barbell RDL', 'Standing Overhead Press', 'Incline Barbell Press']) assert.equal(rests[name], 120, name);
   for (const name of ['Pull-Ups', 'Dips', 'Low Row', 'Lat Pulldown', 'Neutral-Grip Lat Pulldown', 'Barbell Shrugs']) assert.equal(rests[name], 90, name);
-  for (const name of ['Bayesian Cable Curl', 'Incline Cable Curls', 'Calf Raises', 'Dragon Fly Progression']) assert.equal(rests[name], 75, name);
+  for (const name of ['Bayesian Cable Curl', 'Incline Cable Curls', 'Calf Raises', 'Dragon Flags']) assert.equal(rests[name], 75, name);
 });
