@@ -1,168 +1,304 @@
-.gym-session {
-  --ice: #78e6dc;
-  --line: #263139;
-  --sub: #a2b1bd;
-  background: #090e12;
-  color: #f4f8fa;
-  height: 100dvh;
-  overflow: auto;
-  font-variant-numeric: tabular-nums;
-}
-.gym-session .session-header { max-width: 1640px; margin: auto; border-bottom: 1px solid var(--line); }
-.gym-test { text-align: center; background: #ffce80; color: #171514; padding: 4px; font-weight: 700; }
-.gym-grid {
-  display: grid; gap: clamp(14px, 2vw, 40px); align-items: start;
-  max-width: 1640px; margin: auto; padding: 12px clamp(12px, 1.5vw, 24px);
-  grid-template-columns: minmax(245px, 22fr) minmax(0, 53fr) minmax(265px, 25fr);
-}
-.gym-grid > * { min-width: 0; }
-.gym-timeline, .gym-insights { position: sticky; top: 116px; max-height: calc(100dvh - 132px); overflow: auto; }
-.gym-meta, .gym-last > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.gym-meta { margin-bottom: 14px; color: var(--sub); font-size: 12px; }
-.gym-session small { color: var(--ice); font: 700 11px var(--suite-font-mono, monospace); letter-spacing: .13em; text-transform: uppercase; }
-.gym-session .nav-rail { background: transparent !important; padding: 0 !important; border: none !important; }
-.gym-session .nav-rail-label, .gym-session .nav-rail-progress { display: none !important; }
-.gym-session .nav-set-grid button { min-height: 44px !important; }
-.gym-main { container-type: inline-size; text-align: center; padding-bottom: env(safe-area-inset-bottom); }
-.gym-focus { padding: 12px clamp(8px, 2cqi, 16px) 6px; background: radial-gradient(ellipse at top, #102329, transparent 72%); border-radius: 22px; }
-.gym-focus h1 { font-size: clamp(21px, 4cqi, 30px); letter-spacing: -.045em; font-weight: 650; line-height: 1.1; margin: 10px 0 12px; text-align: left; text-wrap: balance; }
-.gym-phase { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left; }
-.gym-sets, .gym-tools { display: flex; flex-wrap: wrap; gap: 5px; }
-.gym-sets { margin-bottom: 10px; }
-.gym-main .gym-sets button { flex: 1 0 42px; min-height: 40px; padding: 3px; font-size: 13px; color: #bad7ed; }
-.gym-main .gym-sets .warm { color: #ffd66b; background: #24201a; }
-.gym-main .gym-sets [aria-current] { opacity: 1; border-color: currentColor; box-shadow: inset 0 -3px currentColor; }
-.gym-phase h1 { margin: 0 auto 0 0; min-width: 0; }
-.gym-phase { margin-bottom: 8px; }
-.gym-phase small { white-space: nowrap; }
-.gym-goal { display: flex; gap: 4px 12px; align-items: baseline; flex-wrap: wrap; color: var(--ice); font-size: clamp(17px, 3cqi, 22px); margin: 6px 0; }
-.gym-goal strong { font-size: clamp(28px, 6cqi, 46px); line-height: 1.1; color: #f4f8fa; letter-spacing: -.04em; }
-.gym-goal strong span { font-size: .52em; letter-spacing: 0; }
-.gym-prescription:has(.gym-setup:empty) .gym-goal { justify-content: center; }
-.gym-load { font-size: clamp(36px, 7.2cqi, 58px); line-height: 1.08; font-weight: 700; letter-spacing: -.055em; overflow-wrap: anywhere; }
-.gym-load span { white-space: pre; font-size: .48em; letter-spacing: 0; color: var(--sub); font-weight: 500; }
-.gym-main p { font-size: 15px; color: var(--sub); margin: 10px 0; }
-.gym-main .gym-plates { color: var(--ice); font-weight: 600; }
-.gym-tabs { display: none; }
-.gym-main button:where(:not(.gym-equipment *)), .gym-tabs button {
-  border: 1px solid var(--line); background: #151f26; color: #f4f8fa;
-  min-height: 46px; font-size: 15px; font-weight: 600; border-radius: 12px; padding: 6px 10px; cursor: pointer;
-}
-.gym-session button:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
-.gym-main button:disabled { opacity: .55; cursor: default; }
-.gym-main button:hover:not(:disabled) { border-color: var(--ice); }
-.gym-main button.primary:not(.gym-equipment *), .gym-main .rir-selector button[aria-pressed=true] { background: var(--ice); border-color: transparent; color: #071616; }
-.gym-row { display: flex; gap: 8px; margin: 10px auto; }
-.gym-row > * { flex: 1; min-width: 0; }
-.gym-equipment .barbell-inline-editor { grid-template-columns: 1fr; min-width: 0; max-width: 400px; margin: auto; }
-@container (max-width: 305px) {
-  .barbell-inline-weight .weight-stepper-controls > button { width: 36px !important; font-size: 13px !important; }
-  .barbell-inline-weight .weight-stepper-value { font-size: 24px !important; }
-}
-.gym-equipment .barbell-plate-picker { display: grid; grid-template-columns: repeat(5,1fr); }
-.gym-equipment .barbell-plate-option { width: 100% !important; }
-/* Reserve the same area through countdown, skip and expiration. */
-.gym-action { margin-top: 8px; display: grid; min-height: clamp(108px, calc(10.4cqi + 40px), 124px); }
-.gym-pad { display: grid; align-content: center; gap: 8px; text-align: left; border-top: 1px solid var(--line); }
-.gym-pad .gym-row { margin: 0; gap: clamp(3px, 1cqi, 8px); }
-.gym-main .gym-pad .gym-row button { padding-inline: 0; font-size: clamp(15px, 4cqi, 19px); min-height: 52px; touch-action: manipulation; }
-.gym-main .gym-pad button:disabled { opacity: .28; }
-.gym-tools { border-top: 1px solid var(--line); padding-top: 6px; }
-.gym-main .gym-tools button { flex: 1 0 auto; color: #b6c7d0; font-size: 13px; font-weight: 500; background: transparent; min-height: 40px; padding: 5px 8px; }
-.gym-main .gym-tools button:last-child { color: #ffc4b7; }
-.gym-last { margin-bottom: 6px; padding: 0 12px; background: #10191f; border-radius: 14px; text-align: left; font-size: 14px; }
-.gym-main .gym-last > div:first-child button { color: var(--ice); background: transparent; border: 0; }
-.gym-last .rir-selector { margin: 0; }
-.gym-last strong { white-space: nowrap; }
-.gym-main .rir-selector button { min-width: 42px; min-height: 42px; padding: 4px; }
-.gym-rest {
-  display: flex; gap: 12px; align-items: center; padding: 8px 12px;
-  background: linear-gradient(to right, #17484a var(--fill), #102329 var(--fill));
-  border: 1px solid #287778; border-radius: 16px;
-}
-.gym-clock { min-width: 28%; display: grid; justify-items: center; }
-.gym-clock strong { font-size: clamp(50px, 10cqi, 80px); letter-spacing: -.055em; line-height: 1.04; }
-.gym-rest .gym-row { flex: 1; margin: 0; }
-.gym-rest .gym-row .primary { flex: 1.45; }
-@media (max-width: 1023px) {
-  .gym-grid { display: block; max-width: 640px; padding: 8px 10px; }
-  .gym-grid > * { position: static; max-height: none; overflow: visible; display: none; }
-  [data-panel=lift] .gym-main, [data-panel=timeline] .gym-timeline, [data-panel=insights] .gym-insights { display: block; }
-  .gym-tabs { display: flex; max-width: 640px; margin: auto; padding: 0 14px; }
-  .gym-tabs button { flex: 1; text-transform: capitalize; color: var(--sub); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
-  .gym-tabs [aria-pressed=true] { border-color: var(--ice); color: var(--ice); }
-  .gym-row { gap: 5px; }
-  .gym-row button { padding-inline: 2px; }
-  .gym-rest .gym-row button { font-size: 13px; }
-  .gym-session .session-header { padding: 10px 14px !important; }
-}
-.gym-highlights > div { margin: 14px 0; padding: 16px; border-radius: 14px; background: #112427; color: #e9f6f7; }
-.gym-highlights h2 { font-size: 16px; color: #78e6dc; font-weight: 700; }
-.gym-highlights p { font-size: 14px; margin-top: 6px; }
-.gym-bar { width: min(100%, 310px); margin: 4px auto 0; }
-.gym-bar svg { display: block; width: 100%; }
-.gym-main .gym-bar + p { margin-top: 2px; }
-.gym-load { text-wrap: balance; }
-.gym-wait {display:flex;align-items:center;gap:16px;padding:18px;color:var(--sub)}
-.gym-loading i {display:block;border-radius:15px;background:#142028;height:94px;margin:14px 0}
-.gym-loading div:nth-child(2) i:first-child {height:36px;width:62%;background:#1b3a3a}
-.gym-loading div:nth-child(2) i:last-child {height:260px}
-.gym-loading div:last-child i {height:190px}
-.gym-grid.gym-loading div:nth-child(2) {display:block}
-@media(prefers-reduced-motion:no-preference) {
-  .gym-loading {animation:gym-wait 1s ease-in-out infinite alternate}
-  @keyframes gym-wait {to {opacity:.52}}
+"use client";
+
+import { useCallback, cloneElement, useEffect, useRef, useState } from "react";
+import { TEST_MODE } from "@/lib/legacy/shared";
+import { PLATE_COLORS } from "./plateColors";
+import { barPreview, defaultReps, repOptions } from "@/lib/legacy/gym-display";
+import { recapLoadLabel } from "@/lib/legacy/workout-recap";
+import { EquipmentControls } from "./ActiveSetBlock";
+import { RirSelector } from "./RirSelector";
+import { EquipmentIcon } from "./EquipmentIcon";
+import "./gym.css";
+
+function BarPreview({ plan: { target, shared } }) {
+  // Reserve space for every plate, including repeated plates and fractional loads.
+  const pitch = Math.min(29, 115 / Math.max(1, target.length));
+  const width = pitch * .92;
+  return <div className="gym-bar" role="img"
+    aria-label={"Barbell. " + (target.length ? target.join(", ") + " pounds per side" : "Empty bar")}>
+    <svg viewBox="0 0 360 88" aria-hidden="true">
+      <defs>
+        <linearGradient id="gym-steel" x2="0" y2="1">
+          <stop stopColor="#687986"/><stop offset=".25" stopColor="#dbe5eb"/>
+          <stop offset=".53" stopColor="#99aab6"/><stop offset="1" stopColor="#455360"/>
+        </linearGradient>
+        <linearGradient id="gym-rim">
+          <stop stopColor="#000" stopOpacity=".38"/><stop offset=".2" stopColor="#fff" stopOpacity=".14"/>
+          <stop offset=".42" stopOpacity="0"/><stop offset=".82" stopOpacity=".05"/><stop offset="1" stopOpacity=".42"/>
+        </linearGradient>
+        <pattern id="gym-grip" width="3" height="3" patternUnits="userSpaceOnUse">
+          <path d="M0 0l3 3m0-3L0 3" stroke="#263843" strokeWidth=".6"/>
+        </pattern>
+      </defs>
+      <rect x="6" y="44" width="348" height="8" rx="3" fill="url(#gym-steel)"/>
+      {[1,-1].map(side => <g key={side} transform={`translate(${180 + side * 53} 48)`}>
+        <g transform={`scale(${side} 1)`}>
+          <rect x="-44" y="-4" width="30" height="8" fill="url(#gym-grip)"/>
+          <rect y="-8" width="121" height="16" rx="3" fill="url(#gym-steel)"/>
+          <path d="M116 -8v16M118 -8v16" stroke="#40505b"/>
+          <rect x="-5" y="-14" width="9" height="28" rx="2" fill="url(#gym-steel)" stroke="#455563"/>
+        </g>
+        {target.map((weight, k) => {
+          const height = 26 + Math.sqrt(weight) * 6;
+          const { bg } = PLATE_COLORS[weight];
+          const adding = k >= shared;
+          const vertical = width < 23 || weight % 1 !== 0;
+          const size = vertical ? Math.min(13, width * .78) : 15;
+          return <g key={k} transform={`translate(${side * (5 + pitch * (k + .5))} 0)`}>
+            <rect x={-width/2} y={-height/2} width={width} height={height} rx="4" fill={bg}/>
+            <rect x={-width/2} y={-height/2} width={width} height={height} rx="4" fill="url(#gym-rim)"
+              stroke={adding ? "#a6fff4" : "#ffffff38"} strokeWidth={adding ? 1.5 : 1}/>
+            <text textAnchor="middle" dy=".35em" fontSize={size} fontWeight="800"
+              transform={vertical ? "rotate(-90)" : undefined}
+              fill={[45, 5, 2.5, .5].includes(weight) ? "white" : "#09161c"}>{weight}</text>
+            {adding && <path d="M-3.5 0h7M0 -3.5v7" transform={`translate(0 ${-height/2 - 8})`}
+              stroke="#78e6dc" strokeWidth="2" strokeLinecap="round"/>}
+          </g>;
+        })}
+      </g>)}
+    </svg>
+  </div>;
 }
 
-.gym-prescription { display: grid; align-items: center; gap: 4px; grid-template-columns: minmax(0,1fr); }
-.gym-prescription p { margin: 4px 0; }
-.gym-setup { min-width: 0; }
-.gym-setup:empty { display: none; }
-.gym-equipment { container-type: inline-size; margin: 0; }
-.gym-target { min-width: 0; }
+function Recovery({ rest, add, toggle, skip }) {
+  const { left, total, paused } = rest;
+  const fill = 1 - Math.min(1, Math.max(0, left / Math.max(total, 1)));
+  return <section className="gym-rest" style={{ "--fill": fill * 100 + "%" }}>
+    <div className="gym-clock">
+      <small role="status">{paused ? "Paused" : "Rest"}</small>
+      <strong role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</strong>
+    </div>
+    <div className="gym-row">
+      <button onClick={() => add(-15)}>−15s</button>
+      {paused && <button onClick={toggle}>Resume</button>}
+      <button onClick={() => add(15)}>+15s</button>
+      <button className="primary" onClick={skip}>
+        Skip rest
+      </button>
+    </div>
+  </section>;
+}
 
-@container (min-width: 450px) {
-  .gym-prescription:has(.gym-setup:not(:empty)) {
-    grid-template-columns: minmax(0,1fr) minmax(258px,1.24fr);
-    gap: 12px;
+function RepPad({ exercise, set, log, active }) {
+  const initial = defaultReps(set);
+  const [picked, setPicked] = useState(null);
+  const selected = picked ?? initial;
+  const pad = useRef(null);
+  // Keep nearby counts stationary as the highlight moves between them.
+  const first = repOptions(set)[0];
+  const center = Math.max(selected - 2, Math.min(first + 2, selected + 2));
+  const move = useCallback(delta => setPicked(value => Math.min(999, Math.max(1, (value ?? initial) + delta))), [initial]);
+
+  useEffect(() => {
+    if (!active) return;
+    const onRepKey = event => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          !["ArrowLeft", "ArrowRight", "Enter"].includes(event.key) ||
+          (event.target !== document.body && !pad.current?.contains(event.target)) ||
+          document.querySelector('[role="dialog"], [role="menu"], :popover-open')) return;
+      if (event.key === "Enter") {
+        if (event.isComposing) return;
+        event.preventDefault();
+        if (!event.repeat) log(selected);
+        return;
+      }
+      event.preventDefault();
+      move(event.key === "ArrowLeft" ? -1 : 1);
+    };
+    window.addEventListener("keydown", onRepKey);
+    return () => window.removeEventListener("keydown", onRepKey);
+  }, [active, move, selected, log]);
+
+  return <section className="gym-pad" ref={pad}>
+    <small aria-live="polite">Log reps · <span className="gym-enter">Enter logs </span> · {recapLoadLabel(exercise, set)} × {selected}</small>
+    <div className="gym-row">
+      <button aria-label="Lower rep counts" disabled={selected === 1} onClick={() => move(-1)}>‹</button>
+      {repOptions(set, center).map(n =>
+        <button key={n} aria-label={"Log " + n + " reps"} aria-pressed={n === selected}
+          className={n === selected ? "primary" : ""} onClick={() => log(n)}>{n}</button>)}
+      <button aria-label="Higher rep counts" disabled={selected === 999} onClick={() => move(1)}>›</button>
+    </div>
+  </section>;
+}
+
+function Load({ exercise, set }) {
+  const label = recapLoadLabel(exercise, set);
+  if (!label.endsWith(" lb")) return label;
+  return <>{label.slice(0, -3)}<span> lb</span></>;
+}
+
+export function GymSession({ header, timeline, stats, exercises, index, current, actions,
+  last, selectExercise, selectSet, rest, add, toggle, skip, finished, recap, note, remaining }) {
+  const [request, setRequest] = useState(null);
+  const [panel, setPanel] = useState("lift");
+  const scroll = useRef(null);
+
+
+  const exercise = exercises[index];
+  const sets = exercise.sets;
+  const i = sets.findIndex(s => s.active);
+  const set = sets[i];
+  const guide = set?.repGuidance;
+  const recovering = Boolean(rest?.left > 0 && !finished && set);
+  const phase = sets.filter(s => s.kind === set?.kind);
+  const plates = barPreview(exercise, i, last);
+  const skipped = exercises.reduce((sum, ex) => sum + ex.sets.filter(s => !s.completed && (s.userSkipped || ex.skipped)).length, 0);
+  function log(reps) {
+    if (!set || recovering || pending || !Number.isSafeInteger(reps) || reps < 1) return;
+    actions.onLogReps(index, i, reps);
+    selectExercise(null);
   }
-  .gym-prescription:has(.gym-setup:not(:empty)) .gym-target { text-align: left; }
-  .gym-setup { border-left: 1px solid var(--line); padding-left: 10px; }
-  .gym-last { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .gym-last .rir-selector { flex-shrink: 0; }
-  .gym-last > div:first-child { min-width: 0; }
-  .gym-prescription:has(.gym-setup:not(:empty)) .gym-load { font-size: clamp(27px, calc(10cqi - 21px), 56px); }
-  .gym-prescription .gym-target p { font-size: clamp(15px, 2.6cqi, 18px); }
-  .gym-main .gym-rest .gym-row button { padding-inline: 4px; font-size: 14px; }
-}
-@container (max-width: 560px) {
-  .gym-last .rir-selector-label { position: absolute; clip-path: inset(50%); }
-  .gym-rest { gap: 8px; padding: 6px 8px; }
-  .gym-rest .gym-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; }
-  .gym-clock { min-width: 36%; }
-  .gym-rest .gym-clock strong { font-size: clamp(40px, 13cqi, 62px); }
-  .gym-main .gym-rest .gym-row button { min-height: 42px; }
-  .gym-main .gym-rest .gym-row button { font-size: 12px; padding: 2px; line-height: 1.15; }
+  const edit = (e, s) => {
+    scroll.current?.scrollTo({ top: 0 });
+    setPanel("lift");
+    setRequest({ e, s, name: exercises[e].name, from: index, active: i });
+  };
+  const pending = request && request.from === index && request.active === i &&
+    exercises[request.e]?.name === request.name && (request.s == null || exercises[request.e].sets[request.s]?.completed)
+    ? request : null;
+  const applyRequest = () => {
+    if (!pending) return;
+    const { e, s } = pending;
+    setRequest(null);
+    if (s == null) {
+      selectExercise(null);
+      actions.onSkipExercise(e);
+      return;
+    }
+    skip();
+    selectExercise(null);
+    actions.onReopenSet(e, s);
+  };
+  useEffect(() => {
+    if (scroll.current) scroll.current.scrollTop = 0;
+  }, [index, i, panel]);
 
+  return <div className="gym-session" ref={scroll} data-panel={panel}
+    onClickCapture={event => {
+      if (pending && event.target.closest("button") && !event.target.closest(".gym-question")) setRequest(null);
+      // Release pointer focus so Enter cannot repeat a weight change or skip.
+      const button = event.target.closest(".gym-main button");
+      if (event.detail && button && button === document.activeElement) button.blur();
+    }}>
+    {TEST_MODE && <div className="gym-test">Test session · not saved</div>}
+    {header}
+    <nav className="gym-tabs" aria-label="Workout views">
+      {["timeline", "lift", "insights"].map(name => <button key={name} aria-pressed={panel === name}
+        onClick={() => setPanel(name)}>{name}</button>)}
+    </nav>
+    <div className="gym-grid">
+      <aside className="gym-timeline">
+        <div className="gym-meta"><small>Workout</small><span>{Math.ceil(remaining / 60)} min left{skipped > 0 && " · " + skipped + " skipped"}</span></div>
+        {cloneElement(timeline, { onSelect: e => {
+          if (e == null && finished) return recap();
+          selectExercise(e);
+          setPanel("lift");
+        }, onSelectSet: (e, s) => {
+          if (exercises[e].sets[s].completed) {
+            edit(e, s);
+          }
+          else selectSet(e, s);
+          setPanel("lift");
+        } })}
+      </aside>
+      <main className="gym-main">
+        {pending && <section className="gym-question" role="group" aria-label="Confirm workout change">
+          <span role="status">{pending.s == null ? "Skip remaining sets of " + pending.name + "?" :
+            "Reopen " + pending.name + " · " + recapLoadLabel(exercises[pending.e], exercises[pending.e].sets[pending.s]) +
+            " × " + exercises[pending.e].sets[pending.s].reps + "?" + (rest?.left > 0 ? " This ends rest." : "")}</span>
+          <button onClick={() => setRequest(null)}>Cancel</button>
+          <button className="primary" onClick={applyRequest}>{pending.s == null ? "Skip" : "Reopen"}</button>
+        </section>}
+        {finished && <button className="primary" onClick={recap}>View workout recap</button>}
+        {last && <section className="gym-last">
+          <div role="status">
+            <span>✓ {last.exercise.name === exercise.name ? "Last set" : last.exercise.name} · <strong>{recapLoadLabel(last.exercise, last.set)} × {last.set.reps}</strong></span>
+            <button onClick={() => edit(last.eIdx, last.sIdx)}>Edit</button>
+          </div>
+          {last.set.kind !== "warmup" && <RirSelector value={last.set.rir} context="Last set"
+            onPick={value => actions.onPickRir(last.eIdx, last.sIdx, value)} />}
+        </section>}
+        <section className="gym-focus" key={index + ":" + i}>
+          <div className="gym-phase">
+            <h1>{exercise.name}</h1>
+            <small>{exercise.superset && "Superset " + exercise.superset + " · "}
+              {exercise.skipped ? "Skipped" : !set ? "Complete" :
+                (set.kind === "warmup" ? "Warm-up " : "Set ") + (phase.indexOf(set) + 1) + " of " + phase.length}</small>
+            <EquipmentIcon exercise={exercise} size={18} style={{ maxWidth: "100%" }} />
+          </div>
+          {!exercise.skipped && <div className="gym-sets" role="group" aria-label="Select set">
+            {sets.map((s, j) => {
+              const warm = s.kind === "warmup";
+              const number = sets.slice(0, j + 1).filter(x => x.kind === s.kind).length;
+              const action = s.completed ? "Edit" : s.userSkipped ? "Restore" : "Select";
+              return <button key={j} aria-current={j === i ? "step" : undefined}
+                className={warm ? "warm" : ""} disabled={j === i}
+                aria-label={action + (warm ? " warm-up " : " set ") + number}
+                onClick={() => s.completed ? edit(index, j) : selectSet(index, j)}>
+                {warm ? "W" : "S"}{number}{s.completed ? " ✓" : s.userSkipped ? " ↺" : ""}
+              </button>;
+            })}
+          </div>}
+          {set && <>
+            <div className="gym-prescription">
+              <div className="gym-target">
+                <div className="gym-load"><Load exercise={exercise} set={set} /></div>
+                <div className="gym-goal">
+                  {(guide?.suggested || guide?.rangeLabel) && <strong>{guide.suggested ?? guide.rangeLabel}<span> reps</span></strong>}
+                  {guide?.rirLabel && <span>{guide.rirLabel} RIR</span>}
+                </div>
+                {guide?.previous && <p>Last time · {guide.previous.label}</p>}
+                {plates && <BarPreview plan={plates} />}
+                {plates && <p className="gym-plates">{plates.label}</p>}
+              </div>
+              <div className="gym-setup" data-equipment={exercise.equipment}>
+                {(!exercise.repsOnly || exercise.beltLoad || exercise.grips || exercise.stages || exercise.bandAddon || exercise.isBandsOnly || exercise.assist) &&
+                  <div className="gym-equipment">
+                    <EquipmentControls exercise={exercise} set={set} totalWork={sets.filter(s => s.kind === "work").length}
+                      onPickWeight={w => actions.onPickWeight(index, i, w)}
+                      onPickBodyweight={w => actions.onPickBodyweight(index, i, w)}
+                      onPickGrip={v => actions.onPickGrip(index, i, v)}
+                      onToggleBand={v => actions.onToggleBand(index, i, v)}
+                      onClearBands={() => actions.onClearBands(index, i)} />
+                  </div>}
+              </div>
+            </div>
+            <div className="gym-action">
+              {recovering ? <Recovery {...{ rest, add, toggle, skip }} /> :
+                <RepPad active={panel === "lift" && !pending} exercise={exercise} set={set} log={log} />}
+            </div>
+            {set.kind === "work" && !last && <RirSelector value={set.rir} onPick={v => actions.onPickRir(index, i, v)} />}
+          </>}
+        </section>
+        {!set && !finished && <button className="primary" onClick={() => selectExercise(current)}>Return to active set</button>}
+        <div className="gym-tools">
+          {!exercise.skipped && <>
+            <button onClick={() => actions.onAddSet(index)}>Add set</button>
+            <button onClick={() => actions.onRemoveSet(index)}>Remove last set</button>
+            {set?.kind === "warmup" && <button onClick={() => actions.onSkipWarmup(index)}>Skip warm-ups</button>}
+          </>}
+          {!exercise.skipped && set && <>
+            <button onClick={() => actions.onSkipSet(index)}>Skip set</button>
+            {set.kind === "warmup" && !phase.some(s => s.completed) && <button onClick={() => actions.onRemoveWarmup(index)}>Remove warm-ups</button>}
+            <button onClick={() => { selectExercise(null); actions.onDeferExercise(index); }}>Do later</button>
+          </>}
+          <button onClick={() => {
+            if (!exercise.skipped) {
+              scroll.current?.scrollTo({ top: 0 });
+              setRequest({ e: index, name: exercise.name, from: index, active: i });
+            } else {
+              selectExercise(null);
+              actions.onSkipExercise(index);
+            }
+          }}>{exercise.skipped ? "Restore exercise" : "Skip exercise"}</button>
+        </div>
+        {note && <p>{note}</p>}
+      </main>
+      <aside className="gym-insights"><small>Insights</small>{stats}</aside>
+    </div>
+  </div>;
 }
-@container (max-width: 449px) {
-  .gym-focus { padding-top: 8px; }
-  .gym-phase { gap: 6px; }
-  .gym-bar { max-width: 210px; }
-  .gym-sets { gap: 3px; margin-bottom: 5px; }
-  .gym-main .gym-sets button { flex-basis: 34px; font-size: 11px; }
-  .gym-main .gym-tools button { font-size: 12px; padding-inline: 5px; }
-  .gym-phase small { font-size: 10px; letter-spacing: .06em; }
-  .gym-focus h1 { font-size: 20px; }
-  .gym-target p { display: inline-block; margin: 4px 5px; font-size: 13px; }
-  .gym-load { font-size: clamp(36px, 12cqi, 46px); }
-  .gym-goal strong { font-size: clamp(28px, 9cqi, 36px); }
-  .gym-goal { justify-content: center; }
-  .gym-last { padding: 0 6px 4px; font-size: 13px; }
-  .gym-last .rir-selector-label { position: static; clip-path: none; }
-  .gym-last .rir-selector { justify-content: space-between; }
-  .gym-main .gym-bar + p { font-size: 14px; }
-}
-@container (max-width: 560px) {
-  .gym-rest .gym-row .primary:nth-child(3) { grid-column: 1 / -1; }
-}
+
+.gym-question { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-radius: 12px; background: #163137; margin-bottom: 6px; text-align: left; }
+.gym-question span { flex: 1 1 180px; font-size: 14px; }
+@media (hover: none) and (pointer: coarse) { .gym-enter { display: none; } }

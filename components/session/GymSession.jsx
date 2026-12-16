@@ -97,7 +97,7 @@ function RepPad({ exercise, set, log, active }) {
           (event.target !== document.body && !pad.current?.contains(event.target)) ||
           document.querySelector('[role="dialog"], [role="menu"], :popover-open')) return;
       if (event.key === "Enter") {
-        if (picked === null || event.isComposing) return;
+        if (event.isComposing) return;
         event.preventDefault();
         if (!event.repeat) log(selected);
         return;
@@ -107,10 +107,10 @@ function RepPad({ exercise, set, log, active }) {
     };
     window.addEventListener("keydown", onRepKey);
     return () => window.removeEventListener("keydown", onRepKey);
-  }, [active, move, picked, selected, log]);
+  }, [active, move, selected, log]);
 
   return <section className="gym-pad" ref={pad}>
-    <small aria-live="polite">{picked === null ? "Log reps" : "Enter logs"} · {recapLoadLabel(exercise, set)} × {selected}</small>
+    <small aria-live="polite">Log reps · {active && <span className="gym-enter">Enter logs </span>} · {recapLoadLabel(exercise, set)} × {selected}</small>
     <div className="gym-row">
       <button aria-label="Lower rep counts" disabled={selected === 1} onClick={() => move(-1)}>‹</button>
       {repOptions(set, center).map(n =>
@@ -129,6 +129,7 @@ function Load({ exercise, set }) {
 
 export function GymSession({ header, timeline, stats, exercises, index, current, actions,
   last, selectExercise, selectSet, rest, add, toggle, skip, finished, recap, note, remaining }) {
+  const [request, setRequest] = useState(null);
   const [panel, setPanel] = useState("lift");
   const scroll = useRef(null);
 
@@ -143,12 +144,26 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
   const plates = barPreview(exercise, i, last);
   const skipped = exercises.reduce((sum, ex) => sum + ex.sets.filter(s => !s.completed && (s.userSkipped || ex.skipped)).length, 0);
   const log = reps => {
-    if (!set || recovering || !Number.isSafeInteger(reps) || reps < 1) return;
+    if (!set || recovering || pending || !Number.isSafeInteger(reps) || reps < 1) return;
     actions.onLogReps(index, i, reps);
     selectExercise(null);
   };
   const edit = (e, s) => {
-    if (!window.confirm("Reopen this logged set for editing? This ends any active rest.")) return;
+    setPanel("lift");
+    setRequest({ e, s, name: exercises[e].name, from: index, active: i });
+  };
+  const pending = request && request.from === index && request.active === i &&
+    exercises[request.e]?.name === request.name && (request.s == null || exercises[request.e].sets[request.s]?.completed)
+    ? request : null;
+  const applyRequest = () => {
+    if (!pending) return;
+    const { e, s } = pending;
+    setRequest(null);
+    if (s == null) {
+      selectExercise(null);
+      actions.onSkipExercise(e);
+      return;
+    }
     skip();
     selectExercise(null);
     actions.onReopenSet(e, s);
@@ -156,9 +171,13 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
   useEffect(() => {
     if (scroll.current) scroll.current.scrollTop = 0;
   }, [index, i, panel]);
+  useEffect(() => {
+    if (pending && scroll.current) scroll.current.scrollTop = 0;
+  }, [pending]);
 
   return <div className="gym-session" ref={scroll} data-panel={panel}
     onClickCapture={event => {
+      if (pending && event.target.closest("button") && !event.target.closest(".gym-question")) setRequest(null);
       // Release pointer focus so Enter cannot repeat a weight change or skip.
       const button = event.target.closest(".gym-main button");
       if (event.detail && button && button === document.activeElement) button.blur();
@@ -185,6 +204,13 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
         } })}
       </aside>
       <main className="gym-main">
+        {pending && <section className="gym-question" role="group" aria-label="Confirm workout change">
+          <span role="status">{pending.s == null ? "Skip remaining sets of " + pending.name + "?" :
+            "Reopen " + pending.name + " · " + recapLoadLabel(exercises[pending.e], exercises[pending.e].sets[pending.s]) +
+            " × " + exercises[pending.e].sets[pending.s].reps + "?" + (rest?.left > 0 ? " This ends rest." : "")}</span>
+          <button onClick={() => setRequest(null)}>Cancel</button>
+          <button className="primary" onClick={applyRequest}>{pending.s == null ? "Skip" : "Reopen"}</button>
+        </section>}
         {finished && <button className="primary" onClick={recap}>View workout recap</button>}
         {last && <section className="gym-last">
           <div role="status">
@@ -241,7 +267,7 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
             </div>
             <div className="gym-action">
               {recovering ? <Recovery {...{ rest, add, toggle, skip }} /> :
-                <RepPad active={panel === "lift"} exercise={exercise} set={set} log={log} />}
+                <RepPad active={panel === "lift" && !pending} exercise={exercise} set={set} log={log} />}
             </div>
             {set.kind === "work" && !last && <RirSelector value={set.rir} onPick={v => actions.onPickRir(index, i, v)} />}
           </>}
@@ -259,7 +285,9 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
             <button onClick={() => { selectExercise(null); actions.onDeferExercise(index); }}>Do later</button>
           </>}
           <button onClick={() => {
-            if (exercise.skipped || window.confirm("Skip remaining sets of " + exercise.name + "?")) {
+            if (!exercise.skipped) {
+              setRequest({ e: index, name: exercise.name, from: index, active: i });
+            } else {
               selectExercise(null);
               actions.onSkipExercise(index);
             }

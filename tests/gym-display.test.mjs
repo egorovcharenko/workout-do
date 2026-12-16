@@ -63,7 +63,9 @@ test("gym layout renders the real timeline, active rep buttons and recovery", ()
   assert.match(recovering, /1:05/);
   assert.doesNotMatch(recovering, /Log 8 reps/);
   assert.equal(render({ total: 90, left: 0 }), lift);
-  assert.doesNotMatch(lift + recovering, /<details|<input|Enter|Next set/);
+  assert.doesNotMatch(lift + recovering, /<details|<input|Next set/);
+  assert.match(lift, /Enter logs/);
+  assert.doesNotMatch(recovering, /Enter logs/);
   assert.match(lift, /Higher rep counts/);
   assert.match(lift, /Lower rep counts/);
   assert.match(lift, /Select set 1/);
