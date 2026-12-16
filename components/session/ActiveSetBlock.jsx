@@ -14,7 +14,7 @@ import { RirSelector } from "./RirSelector";
 
 // BarbellVisualizer component has been extracted to its own file: /workout-session-barbell-visualizer.js
 
-function ActiveSetBlock({ exercise, set, totalWork, onPickWeight, onApplyLoadProgression, onPickBodyweight, onPickGrip, onToggleBand, onClearBands, onLogReps, onPickRir }) {
+export function EquipmentControls({ exercise, set, totalWork, onPickWeight, onPickBodyweight, onPickGrip, onToggleBand, onClearBands }) {
   const isBW = exercise.mode === "bodyweight";
   const isCable = exercise.equipment === "cable";
   const bands = set.bands || [];
@@ -23,24 +23,13 @@ function ActiveSetBlock({ exercise, set, totalWork, onPickWeight, onApplyLoadPro
   const lastBaseW = isBW ? (set.lastBodyweight || 0) : (set.lastWeight || 0);
 
   const stages = exercise.stages || null;
-  const guidance = set.repGuidance;
-  const previous = guidance?.previous;
-  const range = guidance ? guidance.range : set.targetRepRange || parseRepTargetRange(exercise.repRange, set.kind === "work" ? set.setNumber - 1 : null);
-  const lastReps = guidance ? previous?.reps : set.lastReps;
   const weightVisualKind = isBW
     ? "bodyweight"
     : exercise.equipment === "dumbbell"
       ? "dumbbell"
       : null;
 
-  return (
-    <div className={`active-set-block${exercise.isBarbell ? " active-set-barbell" : ""}`} style={{
-      borderRadius: 12,
-      background: "linear-gradient(180deg, rgba(59,130,246,0.08), rgba(17,24,39,0.55))",
-      boxShadow: "0 0 0 1px rgba(96,165,250,0.35), 0 8px 24px -8px rgba(59,130,246,0.4)",
-      padding: "12px 12px 14px",
-      marginTop: 12, marginBottom: 6,
-    }}>
+  return <>
       {exercise.name !== "Pull-Ups" && exercise.grips && (
         <GripSelector
           grips={exercise.grips}
@@ -110,6 +99,24 @@ function ActiveSetBlock({ exercise, set, totalWork, onPickWeight, onApplyLoadPro
         />
       )}
 
+  </>;
+}
+
+function ActiveSetBlock(props) {
+  const { exercise, set, onApplyLoadProgression, onLogReps, onPickRir } = props;
+  const guidance = set.repGuidance;
+  const previous = guidance?.previous;
+  const range = guidance ? guidance.range : set.targetRepRange || parseRepTargetRange(exercise.repRange, set.kind === "work" ? set.setNumber - 1 : null);
+  const lastReps = guidance ? previous?.reps : set.lastReps;
+  return (
+    <div className={`active-set-block${exercise.isBarbell ? " active-set-barbell" : ""}`} style={{
+      borderRadius: 12,
+      background: "linear-gradient(180deg, rgba(59,130,246,0.08), rgba(17,24,39,0.55))",
+      boxShadow: "0 0 0 1px rgba(96,165,250,0.35), 0 8px 24px -8px rgba(59,130,246,0.4)",
+      padding: "12px 12px 14px",
+      marginTop: 12, marginBottom: 6,
+    }}>
+      <EquipmentControls {...props} />
       <div className="rep-entry-dock">
         <LoadProgression offer={guidance?.loadProgression} onApply={onApplyLoadProgression} />
         {guidance && <div className="rep-guidance">

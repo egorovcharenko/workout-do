@@ -1,3 +1,4 @@
+import { equipmentKind, setupFor } from "../lib/home-gym.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +17,7 @@ function homeHarness(settings = {}, today = '2026-09-18') {
   const state = { loaded: true, history: [], lastSession: {}, measurements: [] };
   const elements = { planEditorText: { value: '' }, planEditorError: { style: {} } };
   const saves = [];
-  const context = vm.createContext({ ...shared, ...overview, ...trainingBlock, mainProgramSchedule, nextProgramWorkout, programWorkouts, storedSessionProgress, EXERCISE_MUSCLES, legacyNamesFor, state,
+  const context = vm.createContext({ equipmentKind, setupFor, ...shared, ...overview, ...trainingBlock, mainProgramSchedule, nextProgramWorkout, programWorkouts, storedSessionProgress, EXERCISE_MUSCLES, legacyNamesFor, state,
     renderLatestWorkoutRecap: (history, active) => renderLatestWorkoutRecap(history, active, today),
     localDate: () => today,
     trainingBlockStatus: settings => trainingBlock.trainingBlockStatus(settings, today),
@@ -39,7 +40,10 @@ test('home keeps one primary workout, renders the remaining rotation, and suppor
   const h = homeHarness(); const html = h.html();
   assert.equal((html.match(/class="home-start"/g) || []).length, 1);
   assert.match(html, /Start Squat Focus/);
-  assert.ok(html.indexOf('class="home-start"') < html.indexOf('class="home-exercises"'), 'The start button is above the exercise list');
+  assert.match(html, /REP rack[\s\S]*Speediance[\s\S]*Decline bench/);
+  assert.match(html, /High · long bar/);
+  assert.doesNotMatch(html, /home-hero/);
+  assert.ok(html.indexOf('class="home-start"') < html.indexOf('class="station-list"'), 'The start button is above the exercise list');
   assert.equal((html.match(/<a class="home-then-row"/g) || []).length, shared.MAIN_WORKOUTS.length, 'All workouts are listed');
   assert.equal((html.match(/home-row-badge">Up next/g) || []).length, 1);
   assert.match(html, /0 sessions/);
@@ -60,7 +64,7 @@ test('home puts the next workout first, with the latest workout recap expanded r
   assert.match(card, /135 lb/);
   assert.match(card, /10·8/);
   assert.doesNotMatch(card, /<details|<button|onclick=/, 'The screenshot card needs no click or expansion');
-  assert.ok(html.indexOf('class="home-hero') < html.indexOf(card), 'Start/Resume comes first');
+  assert.ok(html.indexOf('class="training-plan') < html.indexOf(card), 'Start/Resume comes first');
   assert.equal(h.html(), html, 'Rerendering home keeps the recap visible');
 });
 

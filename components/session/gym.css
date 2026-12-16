@@ -1,0 +1,93 @@
+.gym-session {
+  --ice: #78e6dc;
+  --line: #263139;
+  --sub: #a2b1bd;
+  background: #090e12;
+  color: #f4f8fa;
+  height: 100dvh;
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+}
+.gym-session .session-header { max-width: 1640px; margin: auto; border-bottom: 1px solid var(--line); }
+.gym-test { text-align: center; background: #ffce80; color: #171514; padding: 4px; font-weight: 700; }
+.gym-grid {
+  display: grid; gap: clamp(14px, 2vw, 40px); align-items: start;
+  max-width: 1640px; margin: auto; padding: 24px;
+  grid-template-columns: minmax(245px, 22fr) minmax(0, 53fr) minmax(265px, 25fr);
+}
+.gym-grid > * { min-width: 0; }
+.gym-timeline, .gym-insights { position: sticky; top: 124px; max-height: calc(100dvh - 142px); overflow: auto; }
+.gym-meta, .gym-last > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gym-meta { margin-bottom: 14px; color: var(--sub); font-size: 12px; }
+.gym-session small { color: var(--ice); font: 700 11px var(--suite-font-mono, monospace); letter-spacing: .13em; text-transform: uppercase; }
+.gym-session .nav-rail { background: transparent !important; padding: 0 !important; border: none !important; }
+.gym-session .nav-rail-label, .gym-session .nav-rail-progress { display: none !important; }
+.gym-session .nav-set-grid button { min-height: 44px !important; }
+.gym-main { text-align: center; padding: 0 0 calc(36px + env(safe-area-inset-bottom)); }
+.gym-focus { padding: clamp(18px, 3vw, 46px) 0 18px; background: radial-gradient(ellipse at top, #102329, transparent 72%); border-radius: 22px; }
+.gym-focus h1 { font-size: clamp(26px, 2.8vw, 48px); letter-spacing: -.045em; font-weight: 650; line-height: 1.1; margin: 12px 10px 0; }
+.gym-track { display: flex; gap: 5px; width: min(60%, 265px); margin: 20px auto; }
+.gym-track i { height: 4px; border-radius: 4px; background: var(--line); flex: 1; }
+.gym-track .done { background: #3e807e; }
+.gym-track .now { background: var(--ice); }
+.gym-load { font-size: clamp(46px, 6vw, 100px); line-height: 1.1; font-weight: 700; letter-spacing: -.055em; overflow-wrap: anywhere; }
+.gym-load span { font-size: .48em; letter-spacing: 0; color: var(--sub); font-weight: 500; }
+.gym-main p { font-size: 15px; color: var(--sub); margin: 10px 0; }
+.gym-main .gym-plates { color: var(--ice); font-weight: 600; }
+.gym-tabs { display: none; }
+.gym-main button:not(.gym-equipment *), .gym-tabs button, .gym-main input:not(.gym-equipment *) {
+  border: 1px solid var(--line); background: #151f26; color: #f4f8fa;
+  min-height: 46px; font-size: 15px; font-weight: 600; border-radius: 12px; padding: 6px 10px; cursor: pointer;
+}
+.gym-session button:focus-visible, .gym-main summary:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+.gym-main button:disabled { opacity: .55; cursor: default; }
+.gym-main button:hover:not(:disabled) { border-color: var(--ice); }
+.gym-main .primary, .gym-last .rir-selector button[aria-pressed=true] { background: var(--ice); border-color: transparent; color: #071616; }
+.gym-row { display: flex; gap: 8px; margin: 10px auto; }
+.gym-row > * { flex: 1; min-width: 0; }
+.gym-main summary { cursor: pointer; font-size: 14px; color: var(--sub); padding: 14px 0; }
+.gym-equipment { margin: 4px auto; }
+.gym-equipment .barbell-inline-editor { grid-template-columns: 1fr; min-width: 0; max-width: 400px; margin: auto; }
+.gym-equipment .barbell-inline-weight .weight-stepper-controls > button { width: 44px !important; }
+.gym-equipment .barbell-plate-picker { display: grid; grid-template-columns: repeat(5,1fr); }
+.gym-equipment .barbell-plate-option { width: 100% !important; }
+.gym-pad { margin-top: 12px; }
+.gym-pad button { font-size: clamp(20px, 2vw, 36px); min-height: clamp(64px, 6vw, 92px); padding: 0; }
+.gym-pad form button { font-size: 16px; min-height: 46px; }
+.gym-pad .gym-key { font-size: 12px; }
+.gym-tools { border-top: 1px solid var(--line); }
+.gym-tools > button { display: block; width: 100%; margin: 5px 0; }
+.gym-last { margin-bottom: 14px; padding: 2px 12px; background: #10191f; border-radius: 14px; text-align: left; font-size: 14px; }
+.gym-last > div:first-child button { color: var(--ice); background: transparent; border: 0; }
+.gym-last .rir-selector { margin: 0; padding-bottom: 10px; flex-wrap: wrap; }
+.gym-ring { width: clamp(140px, 24vh, 290px); aspect-ratio: 1; margin: auto; border-radius: 50%; padding: 6px; background: conic-gradient(var(--ice) var(--arc), var(--line) 0); }
+.gym-ring > div { height: 100%; display: grid; align-content: center; background: #0c151b; border-radius: 50%; }
+.gym-ring strong { font-size: clamp(40px, 6vh, 74px); letter-spacing: -.05em; }
+.gym-rest + .gym-last + .gym-focus { padding-top: 12px; }
+.gym-rest + .gym-last + .gym-focus .gym-load { font-size: 42px; }
+.gym-rest + .gym-last + .gym-focus h1 { font-size: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  .gym-focus, .gym-rest { animation: gym-enter 180ms ease-out; }
+  @keyframes gym-enter { from { opacity: .45; transform: translateY(5px); } }
+}
+@media (max-width: 1023px) {
+  .gym-grid { display: block; max-width: 640px; padding: 12px 14px; }
+  .gym-grid > * { position: static; max-height: none; overflow: visible; display: none; }
+  [data-panel=lift] .gym-main, [data-panel=timeline] .gym-timeline, [data-panel=insights] .gym-insights { display: block; }
+  .gym-tabs { display: flex; max-width: 640px; margin: auto; padding: 0 14px; }
+  .gym-tabs button { flex: 1; text-transform: capitalize; color: var(--sub); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+  .gym-tabs [aria-pressed=true] { border-color: var(--ice); color: var(--ice); }
+  .gym-row { gap: 5px; }
+  .gym-row button { padding-inline: 2px; }
+  .gym-load { font-size: clamp(38px, 12vw, 68px); }
+  .gym-key { display: none; }
+  .gym-rest .gym-row button { font-size: 13px; }
+  .gym-session .session-header { padding: 10px 14px !important; }
+}
+.gym-highlights > div { margin: 14px 0; padding: 16px; border-radius: 14px; background: #112427; color: #e9f6f7; }
+.gym-highlights h2 { font-size: 16px; color: #78e6dc; font-weight: 700; }
+.gym-highlights p { font-size: 14px; margin-top: 6px; }
+.gym-main .gym-bar { display: block; width: min(100%, 360px); margin: 8px auto 0; background: transparent; border: 1px solid transparent; padding: 0; }
+.gym-bar svg { display: block; width: 100%; }
+.gym-main .gym-bar + p { margin-top: 2px; }
+.gym-load { text-wrap: balance; }

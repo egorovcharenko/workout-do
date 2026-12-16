@@ -2,14 +2,10 @@
 html, body { background: #0B0F14; }
 #app { width:100%; min-height:100vh; color:#E5E7EB; font-family:var(--suite-font-sans),sans-serif; }
 #app * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-.home-page { max-width:600px; margin:0 auto; padding:22px 18px 60px; display:flex; flex-direction:column; gap:30px; background:var(--home-page); min-height:100vh; }
 .home-page h1,.home-page h2,.home-page p { margin:0; }
 .home-page button,.home-page a { font-family:inherit; }
 .home-page a { text-decoration:none; }
 .home-header,.home-header-actions,.home-section-heading,.home-kickers { display:flex; align-items:center; gap:8px; }
-.home-header { justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
-.home-header h1 { font-size:25px; font-weight:800; letter-spacing:-.8px; color:var(--home-strong); line-height:1.3; }
-.home-date { font:500 15px var(--suite-font-sans); color:var(--home-muted); margin-bottom:2px; }
 .home-chip,.home-link { display:inline-flex; align-items:center; justify-content:center; min-height:44px; border:0; cursor:pointer; font-size:14.5px; font-weight:600; color:var(--home-muted); border-radius:11px; padding:0 14px; background:rgba(255,255,255,.05); transition:background 140ms ease; }
 .home-chip:hover { background:rgba(255,255,255,.09); }
 .home-link { background:transparent; color:var(--home-accentLight); padding:0 4px; font-size:14px; }
@@ -24,25 +20,9 @@ html, body { background: #0B0F14; }
 .home-plan-row strong { font-size:15.5px; color:var(--home-strong); font-weight:700; }
 .home-note { font-size:14px; line-height:1.5; color:var(--home-muted); }
 .home-prescriptions { font:500 13.5px/1.55 var(--suite-font-mono),monospace; color:var(--home-faint); overflow-wrap:anywhere; }
-.home-hero { display:flex; flex-direction:column; gap:18px; padding:20px 18px; border-radius:16px; background:linear-gradient(180deg,rgba(59,130,246,.13),rgba(17,24,39,.5)); box-shadow:inset 0 0 0 1px rgba(96,165,250,.34),0 12px 34px -14px rgba(59,130,246,.42); }
-.home-hero-top { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
-.home-hero h2 { font-size:27px; font-weight:800; letter-spacing:-.9px; line-height:1.08; color:var(--home-strong); overflow-wrap:anywhere; }
 .home-meta { font:500 14px/1.5 var(--suite-font-mono),monospace; color:var(--home-muted); }
 .home-deload-badge { font:700 13px var(--suite-font-mono),monospace; color:var(--home-amber); background:rgba(251,191,36,.14); padding:3px 7px; border-radius:6px; }
-.home-muscles { display:flex; flex-wrap:wrap; gap:6px; }
-.home-muscle { font:500 12.5px var(--suite-font-sans); padding:4px 10px; border-radius:999px; overflow-wrap:anywhere; }
-.home-muscle::first-letter { text-transform:uppercase; }
-.home-muscle-0 { color:var(--home-text); background:rgba(255,255,255,.08); }
-.home-muscle-1 { color:var(--home-muted); background:rgba(255,255,255,.05); }
-.home-muscle-2 { color:var(--home-faint); background:rgba(255,255,255,.035); }
-.home-exercises,.home-superset { display:flex; flex-direction:column; gap:11px; }
 .home-superset { border-left:2px solid var(--home-bands); padding-left:7px; }
-.home-exercise { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:15px; font-weight:500; }
-.home-exercise>span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.home-value { font:600 15px var(--suite-font-mono),monospace; color:var(--home-muted); flex-shrink:0; }
-.home-start { display:flex; align-items:center; justify-content:center; min-height:56px; width:100%; border:0; border-radius:12px; background:var(--home-accent); color:white; font-size:17px; font-weight:700; letter-spacing:-.2px; padding:10px; cursor:pointer; box-shadow:0 10px 26px -12px rgba(59,130,246,.95); transition:background 140ms ease; }
-.home-start:hover { background:#2F76EE; }
-.home-start:active { background:#2A6BD8; }
 .home-progress { height:3px; border-radius:99px; background:rgba(255,255,255,.05); overflow:hidden; margin-top:5px; }
 .home-progress>span { display:block; height:100%; background:var(--home-accent); transition:width 240ms ease; }
 .home-rotation { display:flex; flex-direction:column; gap:2px; margin-top:12px; }
@@ -110,12 +90,6 @@ html, body { background: #0B0F14; }
 #app .shimmer::after { content:""; position:absolute; inset:0; transform:translateX(-100%); background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent); animation:home-shimmer 1.4s infinite; }
 @keyframes home-shimmer { to { transform:translateX(100%); } }
 /* 2026 refresh: glass material, bento snapshot, calmer depth */
-.home-hero { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(180deg,rgba(59,130,246,.16),rgba(17,24,39,.55)); -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%); }
-.home-hero::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit; background:radial-gradient(120% 60% at 15% 0%,rgba(147,197,253,.22),transparent 60%); }
-.home-hero::after { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; box-shadow:inset 0 1px 0 rgba(255,255,255,.14); }
-.home-hero h2 { font-size:32px; letter-spacing:-1.1px; }
-.home-start { border-radius:14px; transition:background 140ms ease, transform 120ms ease; }
-.home-start:active { transform:scale(.98); }
 .home-tile { padding:16px; border-radius:16px; background:rgba(255,255,255,.035); box-shadow:inset 0 0 0 1px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.06); }
 .home-tile-activity { display:flex; flex-direction:column; gap:12px; }
 .home-bento { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
@@ -129,3 +103,51 @@ body:has(.home-scrim) { overflow:hidden; }
 #app .home-details button { min-width:44px; min-height:44px; }
 #app .home-details input { min-height:44px; }
 .home-row-badge { font:600 11.5px var(--suite-font-sans); color:var(--home-accentLight); background:rgba(59,130,246,.14); padding:2px 7px; border-radius:99px; vertical-align:2px; margin-left:4px; }
+.home-page {
+  --mint:#78e6dc;
+  --edge:#263139;
+  width:min(100%,1190px); margin:auto; padding:22px clamp(14px,3vw,36px) 64px;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:24px;
+}
+.home-header,.gym-brand {display:flex;align-items:center;gap:12px}
+.home-header {justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--edge)}
+.home-header h1 {font-size:19px;letter-spacing:-.5px;line-height:1.25}
+.home-date {font-size:13px;color:#9bb0ba;margin-top:2px}
+.home-header .home-chip {background:transparent;border:1px solid #34434e;color:#d8e5ea;font-size:13px}
+.training-board,.training-review {display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.training-board>* ,.training-review>* {min-width:0}
+.training-plan {display:grid;gap:16px;padding:clamp(15px,2vw,24px);border:1px solid #2a4549;border-radius:20px;background:linear-gradient(155deg,#11272c,#0e171d 38%)}
+.training-plan-top {display:flex;flex-direction:column;gap:9px}
+.training-plan h2 {font-size:clamp(31px,4vw,46px);line-height:1.07;letter-spacing:-.045em;overflow-wrap:anywhere}
+.training-plan .home-accent,.station-heading,.training-rotation h2 {
+  font:700 11px/1.4 var(--suite-font-mono),monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mint)
+}
+.home-muscles {display:flex;flex-wrap:wrap;gap:7px;color:#bdcdd5;font-size:13px}
+.home-muscle+.home-muscle:before {content:"·";margin-right:7px}
+.home-start {display:flex;justify-content:center;align-items:center;gap:10px;background:var(--mint,#78e6dc);color:#071918;font-weight:750;font-size:16px;border-radius:12px;min-height:52px;padding:10px;border:0;cursor:pointer}
+.home-start:after {content:"→";font-size:21px}
+.home-start:hover {background:#99f4eb}
+.station-list,.home-superset {display:grid;grid-template-columns:minmax(0,1fr)}
+.station-heading {display:flex;align-items:center;gap:12px;margin:17px 0 5px}
+.station-heading:first-child {margin-top:3px}
+.station-heading:after {content:"";height:1px;background:var(--edge);flex:1}
+.station-heading[data-station=barbell],.station-heading[data-station=bench] {color:#f9cb82}
+.station-heading[data-station=decline] {color:#bdaaf4}
+.home-exercise {display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;color:#eef5f7;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.home-exercise small {display:block;font-size:12px;margin-top:2px;color:#9aafbb;font-weight:450}
+.home-value {font:500 13px var(--suite-font-mono),monospace;color:#b1c4cf;flex-shrink:0}
+.training-rotation {padding:14px 4px}
+.home-rotation {margin-top:6px}
+.home-row-badge {color:var(--mint);background:#153434}
+.training-board .home-workout-recap {background:#10191f;border-color:var(--edge);width:100%;max-width:none;margin:0}
+.training-board .workout-recap-header {border-top:0;padding-top:18px}
+.training-board .workout-recap-eyebrow>span {color:var(--mint)}
+.home-activity .trained,.training-plan .home-progress>span {background:#54beb6}
+@media(min-width:980px){
+  .training-board {grid-template-columns:minmax(0, .92fr) minmax(0,1.08fr);grid-template-rows:auto 1fr;gap:16px 28px}
+  .training-plan {grid-row:1/3}
+  .training-rotation {grid-column:2}
+  .training-review {grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:28px}
+}
+@media(max-width:979px){.home-page {max-width:680px}}
+@media(max-width:390px){.gym-brand svg{display:none}.home-header .home-chip{padding:0 10px}.home-header {gap:6px}}

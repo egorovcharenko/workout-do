@@ -1,6 +1,7 @@
 // ─── file: workout-ui-home.js ───
 // UI rendering logic for the Home tab of Workout Tracker
 
+import { equipmentKind, setupFor } from "@/lib/home-gym";
 import { api } from "@/lib/db/api";
 import {
   workoutDisplayName,
@@ -70,9 +71,16 @@ function renderWorkoutCard(w, isSuggested, isOngoing, logged, expected, pct, bad
       <span class="home-row-copy"><strong>${escapeHtml(workoutDisplayName(w.name))}${badge ? ` <span class="home-row-badge">${escapeHtml(badge)}</span>` : ''}</strong><span class="home-lead">${escapeHtml(lead)}</span></span>
       <span class="home-duration">~${minutes} min</span></a>`;
   }
+  const stations = { barbell: "REP rack", cable: "Speediance", bench: "REP bench", decline: "Decline bench" };
+  let previousStation;
   const rowHTML = ex => {
     if (w.trainingBlockId) {
-      return `<div class="home-exercise"><span>${escapeHtml(ex.name)}</span><span class="home-value">${ex.sets} sets</span></div>`;
+      const station = equipmentKind(ex);
+      const heading = station !== previousStation && stations[station]
+        ? `<h3 class="station-heading" data-station="${station}">${stations[station]}</h3>` : "";
+      previousStation = station;
+      const cue = setupFor(ex);
+      return `${heading}<div class="home-exercise"><span>${escapeHtml(ex.name)}${cue ? `<small>${escapeHtml(cue)}</small>` : ""}</span><span class="home-value">${ex.sets} ${ex.sets === 1 ? "set" : "sets"}</span></div>`;
     }
     // Rows saved before a rename live under the old name; check those too so
     // a renamed exercise still shows its last weight.
@@ -87,14 +95,14 @@ function renderWorkoutCard(w, isSuggested, isOngoing, logged, expected, pct, bad
   const deload = !w.trainingBlockId && isDeloadActive(window.USER_SETTINGS || {});
   const sets = planExpectedWorkingSets(w, deload);
   const fromPlan = !w.trainingBlockId && !isOngoing && parseWorkoutPlan(window.USER_SETTINGS || {}).length > 0;
-  return `<section class="home-hero" aria-label="Up next workout">
-    <div class="home-hero-top"><div class="home-row-copy">
+  return `<section class="training-plan" aria-label="Up next workout">
+    <div class="training-plan-top"><div class="home-row-copy">
       <div class="home-kickers"><span class="home-label home-accent">${isOngoing ? 'In progress' : fromPlan ? 'Up next · from plan' : 'Up next'}</span>${deload ? '<span class="home-deload-badge">DELOAD</span>' : ''}</div>
       <h2>${escapeHtml(workoutDisplayName(w.name))}</h2><span class="home-meta">${sets} sets · ~${minutes} min</span>
       ${isOngoing ? `<div class="home-progress" role="progressbar" aria-label="Workout sets" aria-valuemin="0" aria-valuemax="${expected}" aria-valuenow="${logged}"><span style="width:${pct}%"></span></div><span class="home-meta">${logged}/${expected} sets</span>` : ''}
     </div>${renderWorkoutMuscleMap(w)}</div>
     <a class="home-start" href="/session?w=${encodeURIComponent(w.id)}">${isOngoing ? 'Resume' : 'Start'} ${escapeHtml(workoutDisplayName(w.name))}</a>
-    <div class="home-exercises">${rows}</div>
+    <div class="station-list">${rows}</div>
   </section>`;
 }
 
@@ -340,8 +348,8 @@ function homeTokens() {
 
 function renderHomeSkeleton() {
   return `<main class="home-page" style="${homeTokens()}" aria-busy="true" aria-label="Loading workouts">
-    <header class="home-header"><div><div class="home-date">${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</div><h1>Workouts</h1></div></header>
-    <section class="home-hero">${[28, 20, 130, 56].map(height => `<div class="shimmer" style="height:${height}px"></div>`).join('')}</section>
+    <header class="home-header"><div><div class="home-date">${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</div><h1>Home gym</h1></div></header>
+    <section class="training-plan">${[28, 20, 130, 56].map(height => `<div class="shimmer" style="height:${height}px"></div>`).join('')}</section>
     <div class="shimmer" style="height:190px"></div><div class="shimmer" style="height:70px"></div><div class="shimmer" style="height:120px"></div>
   </main>`;
 }
@@ -370,7 +378,7 @@ function shortDate(value) {
 }
 
 function renderOverview() {
-  const lifts = [['Squat', 'Barbell Back Squat'], ['Bench', 'Barbell Bench Press'], ['RDL', 'Barbell RDL'], ['OHP', 'Standing Overhead Press']];
+  const lifts = [['Squat', 'Barbell Back Squat'], ['Bench', 'Barbell Bench Press'], ['Cable RDL', 'Cable Romanian Deadlift'], ['OHP', 'Standing Overhead Press']];
   const measurements = state.measurements || [];
   const metrics = [['Weight', 'weight_kg', 'kg'], ['Waist', 'waist_cm', 'cm'], ['Chest', 'chest_cm', 'cm']].map(([label, key, unit]) => ({ label, unit, metric: latestBody(measurements, key) })).filter(x => x.metric);
   const date = metrics.map(x => x.metric.date || '').sort().at(-1);
@@ -446,12 +454,14 @@ function renderHome() {
   const remaining = program.map(w => renderWorkoutCard(w, false, false, 0, 0, 0,
     w.id === activeWorkout.id ? (isOngoing ? 'In progress' : 'Up next') : '')).join('');
   return `<main class="home-page" style="${homeTokens()}">
-    <header class="home-header"><div><div class="home-date">${getSessionDateStr()}</div><h1>Workouts</h1></div><a class="home-chip" href="/builder">Edit workouts</a></header>
+    <header class="home-header"><div class="gym-brand"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#78e6dc"/><path stroke="#082321" stroke-width="3.3" stroke-linecap="round" d="M7 20h26M10 15v10m5-14v18m10-18v18m5-14v10"/></svg><div><h1>Home gym</h1><div class="home-date">${getSessionDateStr()}</div></div></div><a class="home-chip" href="/builder">Edit workouts</a></header>
     ${state.loadError ? '<p role="alert" class="home-note">Your workout data could not be loaded. Reload to try again.</p>' : ''}
+    <div class="training-board">
     ${hero}
     ${renderLatestWorkoutRecap(state.history || [], state._activeSessions || [], undefined, { bodyweightLb: window.USER_SETTINGS?.bodyweight })}
-    <section><h2 class="home-label">Workouts</h2><div class="home-rotation">${remaining}</div></section>
-    ${renderActivity()}${renderOverview()}
+    <section class="training-rotation"><h2 class="home-label">Rotation</h2><div class="home-rotation">${remaining}</div></section>
+    </div>
+    <div class="training-review">${renderActivity()}${renderOverview()}</div>
     ${state.planEditorOpen ? renderPlanEditor() : ''}
     ${renderMeasurementsCard()}
     <details class="home-details home-tools" ${state.toolsOpen ? 'open' : ''} ontoggle="state.toolsOpen=this.open"><summary>Tools</summary>

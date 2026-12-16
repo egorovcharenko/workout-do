@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useState, useEffect, useRef, useMemo } from "react";
+import { useCallback, useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { flushSync } from "react-dom";
 import { CABLE_CHEST_FLY, restoreChestFlyPrescription } from "@/lib/cable-chest-fly";
@@ -23,9 +23,9 @@ import { useWorkoutCompletion } from "./useWorkoutCompletion";
 import { Header } from "./Header";
 import { ExerciseNav } from "./ExerciseNav";
 import { WorkoutCompleteScreen } from "./WorkoutCompleteScreen";
-import { ExerciseCard } from "./ExerciseCard";
+import { GymSession } from "./GymSession";
 import { StatsPane } from "./StatsPane";
-import { DurationReadout } from "./DurationReadout";
+
 import { buildExerciseDurationHistory, estimateExerciseDurationMeta } from "@/lib/legacy/duration-estimates";
 import { mergeTemplateAndSavedSet, shouldKeepRemovedWarmup } from "@/lib/legacy/exercise-history";
 import { currentExerciseName, savedSetsForExercise } from "@/lib/legacy/exercise-renames";
@@ -442,7 +442,7 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
     source: isFinished && elapsed > 0 ? "actual" : elapsed > 0 ? "live" : historyExerciseCount ? "history" : "plan",
     complete: isFinished,
   };
-  const nav = (variant) => ( <ExerciseNav
+  const timeline = ( <ExerciseNav
       exercises={exercises}
       durationMeta={exerciseDurationMeta}
       shownIdx={shownIdx}
@@ -451,19 +451,9 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
       onSelectSet={onSelectSet}
       onSwapExercise={actions.onSwapExercise}
       onAddExercise={actions.onAddExercise}
-      variant={variant}
       isFinished={isFinished} /> );
-  return ( <div style={{ height: "100%", overflowY: "auto", background: T.page }}>
-      {TEST_MODE && ( <div style={{ position: "sticky", top: 0, zIndex: 9000, background: "#F59E0B", color: "#1A1A1A", textAlign: "center", fontFamily: T.mono, fontWeight: 800, fontSize: 12, letterSpacing: 1, padding: "6px 10px" }}>
-          ⚠ TEST MODE — nothing is being saved
-        </div>
-      )}
-      <div className="session-shell">
-        <aside className="exercise-nav-pane">
-          {nav("list")}
-        </aside>
-        <div className="session-main">
-          <Header
+  if (!shownExercise) return <div style={{ padding: 24 }}>No exercises. <Link href="/builder">Edit workouts</Link></div>;
+  const header = <Header
             workout={workout}
             workouts={programWorkouts}
             onPickWorkout={onPickWorkout}
@@ -473,143 +463,8 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
             total={totalSets}
             elapsedSec={completion.elapsedSec}
             durationMeta={workoutDurationMeta}
-            deload={!!window.SESSION_DELOAD} />
-          {isFinished && <div className="workout-recap-return"><button type="button" onClick={completion.show}>View workout recap</button></div>}
-
-          <div className="exercise-nav-strip">
-            {nav("strip")}
-          </div>
-          {(() => { const pe = planEntryForWorkout(workout.name);
-            return pe && pe.note ? ( <div style={{ margin: "10px 16px 2px", padding: "9px 12px", borderRadius: 12, background: "rgba(59,130,246,0.08)", border: "1px solid rgba(59,130,246,0.25)", color: T.text, fontSize: 12.5, lineHeight: 1.45 }}>
-                <span style={{ color: T.accentLight, fontFamily: T.mono, fontSize: 10, fontWeight: 800, letterSpacing: 1, display: "block", marginBottom: 2 }}>📋 PLAN NOTE</span>
-                {pe.note}
-              </div> ) : null; })()}
-          {shownExercise && (() => { const i = shownIdx;
-            const ex = shownExercise; const group = ex.superset ? exercises.map((e2, idx) => ({ e: e2, idx })).filter(g => !g.e.skipped && g.e.superset === ex.superset) : [];
-            const combined = group.length > 1;
-            const posInGroup = combined ? group.findIndex(g => g.idx === i) + 1 : null;
-            const supersetTag = ex.superset ? `${ex.superset}${ex.supersetPos || posInGroup || ''}` : null;
-            const card = ( <ExerciseCard exercise={ex}
-                sessionTimes={sessionTimes}
-                durationMeta={exerciseDurationMeta[i]}
-                supersetTag={supersetTag}
-                embedded={combined}
-                rest={rest}
-                onRestAdd={restAdd}
-                onRestSkip={restSkip}
-                onRestToggle={restToggle}
-                onPickWeight={(sIdx, w) => actions.onPickWeight(i, sIdx, w)}
-                onApplyLoadProgression={(sIdx) => actions.onApplyLoadProgression(i, sIdx)}
-                onPickBodyweight={(sIdx, w) => actions.onPickBodyweight(i, sIdx, w)}
-                onPickGrip={(sIdx, g) => actions.onPickGrip(i, sIdx, g)}
-                onToggleBand={(sIdx, b) => actions.onToggleBand(i, sIdx, b)}
-                onClearBands={(sIdx) => actions.onClearBands(i, sIdx)}
-                onLogReps={(sIdx, r) => actions.onLogReps(i, sIdx, r)}
-                onPickRir={(sIdx, value) => actions.onPickRir(i, sIdx, value)}
-                lastLoggedSet={lastLogged}
-                onPickLastRir={(value) => lastLogged && actions.onPickRir(lastLogged.eIdx, lastLogged.sIdx, value)}
-                onSkipWarmup={() => actions.onSkipWarmup(i)}
-                onSkipExercise={() => actions.onSkipExercise(i)}
-                onDeferExercise={() => actions.onDeferExercise(i)}
-                onSwapExercise={(newName) => actions.onSwapExercise(i, newName)}
-                onReopenSet={(sIdx) => actions.onReopenSet(i, sIdx)}
-                onAddSet={() => actions.onAddSet(i)}
-                onRemoveSet={() => actions.onRemoveSet(i)}
-                onSkipSet={() => actions.onSkipSet(i)}
-                onRemoveWarmup={() => actions.onRemoveWarmup(i)} /> );
-            if (!combined) { return ( <React.Fragment key={ex.id}>
-                  {ex.superset && ( <div style={{ margin: "4px 16px 6px", display: "flex", alignItems: "center", gap: 8 }}>
-                      <div style={{ flex: 1, height: 1, background: "rgba(192,132,252,0.18)" }} />
-                      <span style={{ color: T.bands, fontFamily: T.mono, fontSize: 10, fontWeight: 800, letterSpacing: 1.2 }}>
-                        SUPERSET {ex.superset}
-                      </span>
-                      <div style={{ flex: 1, height: 1, background: "rgba(192,132,252,0.18)" }} />
-                    </div>
-                  )}
-                  {card}
-                </React.Fragment> ); }
-            const working = m => m.e.sets.filter(s => s.kind !== "warmup");
-            const roundsTotal = Math.min(...group.map(m => working(m).length));
-            const completedRounds = Math.min(...group.map(m => working(m).filter(s => s.completed).length));
-            const currentRound = Math.min(completedRounds + 1, roundsTotal);
-            const doneGroupSets = group.reduce((n, m) => n + m.e.sets.filter(s => s.completed).length, 0);
-            const totalGroupSets = group.reduce((n, m) => n + m.e.sets.length, 0);
-            const extras = group.map(m => ({ m, extra: working(m).length - roundsTotal })).filter(x => x.extra > 0);
-            const activeSet = ex.sets.find(s => s.active);
-            const isWarmupStep = activeSet && activeSet.kind === "warmup";
-            const nextPartner = group.find(g => g.idx !== i && g.idx > i && g.e.sets.some(s => !s.completed));
-            const firstWithWork = group.find(g => g.e.sets.some(s => !s.completed));
-            const fmtLast = (m) => { const done = m.e.sets.filter(s => s.completed && s.reps);
-              const s = done[done.length - 1];
-              if (!s) return null;
-              const bandSum = (s.bands || []).reduce((a, b) => a + b, 0);
-              if (m.e.repsOnly) return m.e.beltLoad && s.weight > 0 ? `+${s.weight} lb × ${s.reps}` : `${s.reps} reps`;
-              let w; if (m.e.assist) w = bandSum ? `BW −${bandSum}` : "BW";
-              else if (m.e.isBandsOnly) w = bandSum ? `${bandSum} lb band` : "band";
-              else w = `${s.weight || 0} lb`;
-              return `${w} × ${s.reps}`; }; const dots = Array.from({ length: roundsTotal }, (_, r) => { const c = r < completedRounds ? T.green : (r === completedRounds && completedRounds < roundsTotal) ? T.accentLight : "rgba(255,255,255,0.12)";
-              return <span key={r} style={{ width: 8, height: 8, borderRadius: "50%", background: c, display: "inline-block" }} />; });
-            const divider = "1px solid rgba(255,255,255,0.05)";
-            return ( <React.Fragment key={ex.id}>
-                <div style={{ margin: "0 16px 12px", background: T.cardBg, border: "1px solid rgba(192,132,252,0.25)", borderRadius: 14, overflow: "hidden", }}>
-                  <div className="ss-group-bar" style={{ padding: "10px 14px", display: "flex", alignItems: "center", gap: 8, background: "rgba(192,132,252,0.06)" }}>
-                    <span style={{ color: T.bands, fontFamily: T.mono, fontSize: 10, fontWeight: 800, letterSpacing: 1.2 }}>
-                      ⇄ SUPERSET {ex.superset}
-                    </span>
-                    <span style={{ color: T.text, fontSize: 12, fontWeight: 700 }}>
-                      · {isWarmupStep ? "Warm-up" : `Round ${currentRound} of ${roundsTotal}`}
-                    </span>
-                    <span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 5 }}>
-                      {dots}
-                      <span style={{ color: T.faint, fontFamily: T.mono, fontSize: 10, marginLeft: 4 }}>{doneGroupSets}/{totalGroupSets}</span>
-                    </span>
-                  </div>
-                  {extras.length > 0 && ( <div style={{ padding: "6px 14px 0", color: T.faint, fontFamily: T.mono, fontSize: 10 }}>
-                      {extras.map(x => `+${x.extra} solo ${x.m.e.name} set${x.extra > 1 ? "s" : ""} at the end`).join(" · ")}
-                    </div>
-                  )}
-                  {group.map((m, k) => { const tag = `${ex.superset}${k + 1}`;
-                    if (m.idx === i) { return ( <div key={m.idx} className="ss-active-member" style={{ padding: "12px 14px 14px", borderTop: k > 0 ? divider : "none" }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                            <span style={{ color: T.bands, fontFamily: T.mono, fontSize: 11, fontWeight: 800, letterSpacing: 1, padding: "2px 6px", borderRadius: 5, background: "rgba(192,132,252,0.12)", flexShrink: 0, }}>{tag}</span>
-                            <div style={{ minWidth: 0 }}>
-                              <h2 style={{ margin: 0, color: T.strong, fontSize: 18, fontWeight: 800, lineHeight: 1.15, letterSpacing: -0.3 }}>{m.e.name}</h2>
-                              <span className="compact-hide" style={{ display: "contents" }}>
-                                <DurationReadout meta={exerciseDurationMeta[m.idx]} variant="nav" />
-                              </span>
-                            </div>
-                          </div>
-                          {card}
-                        </div> ); }
-                    const total = m.e.sets.length;
-                    const done = m.e.sets.filter(s => s.completed).length;
-                    const allDone = done === total;
-                    const last = fmtLast(m); return ( <div key={m.idx} className="ss-partner-row" onClick={() => onSelectExercise(m.idx)} style={{ padding: "10px 14px", borderTop: k > 0 ? divider : "none", display: "flex", alignItems: "center", gap: 10, cursor: "pointer", opacity: allDone ? 0.55 : 1, }}>
-                        <span style={{ width: 22, height: 22, borderRadius: "50%", flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: T.mono, fontSize: 10, fontWeight: 800, background: allDone ? "rgba(52,211,153,0.15)" : "rgba(192,132,252,0.15)", color: allDone ? T.green : T.bands, }}>{allDone ? "✓" : tag}</span>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ color: T.text, fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.e.name}</div>
-                          <div style={{ color: T.faint, fontFamily: T.mono, fontSize: 11 }}>
-                            {done}/{total} sets{last ? ` · last ${last}` : ""}
-                          </div>
-                          <span className="compact-hide" style={{ display: "contents" }}>
-                            <DurationReadout meta={exerciseDurationMeta[m.idx]} variant="nav" />
-                          </span>
-                        </div>
-                        <span style={{ color: T.faint, fontFamily: T.mono, fontSize: 10, flexShrink: 0 }}>{allDone ? "edit" : "open →"}</span>
-                      </div> );
-                  })}
-                  {nextPartner && (
-                    <div className="ss-round-hint" style={{ padding: "9px 14px", borderTop: divider, background: "rgba(255,255,255,0.02)", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                      <span style={{ color: T.amber, fontFamily: T.mono, fontSize: 10, fontWeight: 800, letterSpacing: 1 }}>NO REST</span>
-                      <span style={{ color: T.faint, fontSize: 11 }}>— log this set, then go straight to {nextPartner.e.name}</span>
-                    </div>
-                  )}
-                </div>
-              </React.Fragment> );
-          })()}
-        </div>
-        <aside className="stats-pane-wrap">
-          <StatsPane
+            deload={!!window.SESSION_DELOAD} />;
+  const stats = <StatsPane
             exercise={shownExercise}
             history={history}
             statHistory={statHistory}
@@ -617,9 +472,14 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
             startedAt={startedAt}
             bodyweightLb={window.USER_SETTINGS?.bodyweight}
             exercises={exercises}
-            sessionId={sessionId} />
-        </aside>
-      </div>
-    </div> ); }
+            sessionId={sessionId} />;
+  return <GymSession key={workoutId}
+    header={header} stats={stats} timeline={timeline} exercises={exercises}
+    index={shownIdx} current={currentIdx} actions={actions} last={lastLogged}
+    selectExercise={onSelectExercise} selectSet={onSelectSet}
+    rest={rest} add={restAdd} skip={restSkip} toggle={restToggle}
+    finished={isFinished} recap={completion.show} note={planEntryForWorkout(workout.name)?.note}
+    remaining={Math.max(0, workoutDurationMeta.estimatedSec - elapsed)} />;
+}
 
 export default App;
