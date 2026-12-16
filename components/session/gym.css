@@ -27,63 +27,67 @@
 .gym-focus { padding: 12px clamp(8px, 2cqi, 16px) 6px; background: radial-gradient(ellipse at top, #102329, transparent 72%); border-radius: 22px; }
 .gym-focus h1 { font-size: clamp(21px, 4cqi, 30px); letter-spacing: -.045em; font-weight: 650; line-height: 1.1; margin: 10px 0 12px; text-align: left; text-wrap: balance; }
 .gym-phase { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left; }
-.gym-track { display: flex; flex: 1; min-width: 48px; gap: 4px; }
-.gym-track i { height: 4px; border-radius: 4px; background: var(--line); flex: 1; }
-.gym-track .done { background: #3e807e; }
-.gym-track .now { background: var(--ice); }
+.gym-sets, .gym-tools { display: flex; flex-wrap: wrap; gap: 5px; }
+.gym-sets { margin-bottom: 10px; }
+.gym-main .gym-sets button { flex: 1 0 42px; min-height: 40px; padding: 3px; font-size: 13px; color: #bad7ed; }
+.gym-main .gym-sets .warm { color: #ffd66b; background: #24201a; }
+.gym-main .gym-sets [aria-current] { opacity: 1; border-color: currentColor; box-shadow: inset 0 -3px currentColor; }
+.gym-phase h1 { margin: 0 auto 0 0; min-width: 0; }
+.gym-phase { margin-bottom: 8px; }
+.gym-phase small { white-space: nowrap; }
+.gym-goal { display: flex; gap: 4px 12px; align-items: baseline; flex-wrap: wrap; color: var(--ice); font-size: 15px; }
+.gym-goal strong { font-size: clamp(19px, 3.5cqi, 26px); color: #f4f8fa; }
+.gym-target { container-type: inline-size; }
+.gym-prescription:has(.gym-setup:empty) .gym-goal { justify-content: center; }
+.gym-load span { white-space: pre; }
+@container (max-width: 230px) {
+  .gym-target .gym-load { font-size: clamp(20px, 15cqi, 32px); }
+}
 .gym-load { font-size: clamp(32px, 7cqi, 54px); line-height: 1.1; font-weight: 700; letter-spacing: -.055em; overflow-wrap: anywhere; }
 .gym-load span { font-size: .48em; letter-spacing: 0; color: var(--sub); font-weight: 500; }
 .gym-main p { font-size: 15px; color: var(--sub); margin: 10px 0; }
 .gym-main .gym-plates { color: var(--ice); font-weight: 600; }
 .gym-tabs { display: none; }
-.gym-main button:not(.gym-equipment *), .gym-tabs button, .gym-main input:not(.gym-equipment *) {
+.gym-main button:not(.gym-equipment *), .gym-tabs button {
   border: 1px solid var(--line); background: #151f26; color: #f4f8fa;
   min-height: 46px; font-size: 15px; font-weight: 600; border-radius: 12px; padding: 6px 10px; cursor: pointer;
 }
-.gym-session button:focus-visible, .gym-main summary:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+.gym-session button:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 .gym-main button:disabled { opacity: .55; cursor: default; }
 .gym-main button:hover:not(:disabled) { border-color: var(--ice); }
 .gym-main button.primary:not(.gym-equipment *), .gym-main .rir-selector button[aria-pressed=true] { background: var(--ice); border-color: transparent; color: #071616; }
 .gym-row { display: flex; gap: 8px; margin: 10px auto; }
 .gym-row > * { flex: 1; min-width: 0; }
-.gym-main summary { cursor: pointer; font-size: 14px; color: var(--sub); padding: 9px 0; }
 .gym-equipment .barbell-inline-editor { grid-template-columns: 1fr; min-width: 0; max-width: 400px; margin: auto; }
-.gym-equipment .barbell-inline-weight .weight-stepper-controls > button { width: 44px !important; }
+@container (max-width: 305px) {
+  .barbell-inline-weight .weight-stepper-controls > button { width: 36px !important; font-size: 13px !important; }
+  .barbell-inline-weight .weight-stepper-value { font-size: 24px !important; }
+}
 .gym-equipment .barbell-plate-picker { display: grid; grid-template-columns: repeat(5,1fr); }
 .gym-equipment .barbell-plate-option { width: 100% !important; }
-.gym-pad { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; text-align: left; }
-.gym-pad .gym-row { margin: 4px auto; }
-.gym-main .gym-pad .gym-row button { padding-inline: 2px; font-size: 18px; min-height: 48px; }
-.gym-main .gym-pad form.gym-row button { font-size: 16px; }
-.gym-tools { border-top: 1px solid var(--line); }
-.gym-tools > button { display: block; width: 100%; margin: 5px 0; }
+/* Reserve the same area through countdown, skip and expiration. */
+.gym-action { margin-top: 8px; display: grid; min-height: clamp(108px, calc(10.4cqi + 40px), 124px); }
+.gym-pad { display: grid; align-content: center; gap: 8px; text-align: left; border-top: 1px solid var(--line); }
+.gym-pad .gym-row { margin: 0; gap: clamp(3px, 1cqi, 8px); }
+.gym-main .gym-pad .gym-row button { padding-inline: 0; font-size: clamp(15px, 4cqi, 19px); min-height: 52px; touch-action: manipulation; }
+.gym-main .gym-pad button:disabled { opacity: .28; }
+.gym-tools { border-top: 1px solid var(--line); padding-top: 6px; }
+.gym-main .gym-tools button { flex: 1 0 auto; color: #b6c7d0; font-size: 13px; font-weight: 500; background: transparent; min-height: 40px; padding: 5px 8px; }
+.gym-main .gym-tools button:last-child { color: #ffc4b7; }
 .gym-last { margin-bottom: 6px; padding: 0 12px; background: #10191f; border-radius: 14px; text-align: left; font-size: 14px; }
 .gym-main .gym-last > div:first-child button { color: var(--ice); background: transparent; border: 0; }
 .gym-last .rir-selector { margin: 0; }
 .gym-last strong { white-space: nowrap; }
 .gym-main .rir-selector button { min-width: 42px; min-height: 42px; padding: 4px; }
 .gym-rest {
-  display: flex; gap: 12px; align-items: center; margin-bottom: 8px; padding: 10px 14px;
+  display: flex; gap: 12px; align-items: center; padding: 8px 12px;
   background: linear-gradient(to right, #17484a var(--fill), #102329 var(--fill));
   border: 1px solid #287778; border-radius: 16px;
 }
-.gym-clock { min-width: 25%; display: grid; justify-items: center; }
+.gym-clock { min-width: 28%; display: grid; justify-items: center; }
 .gym-clock strong { font-size: clamp(50px, 10cqi, 80px); letter-spacing: -.055em; line-height: 1.04; }
 .gym-rest .gym-row { flex: 1; margin: 0; }
 .gym-rest .gym-row .primary { flex: 1.45; }
-.gym-log-label { display: flex; gap: 6px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-.gym-log-label .gym-shortcut { font-size: 13px; color: var(--sub); }
-.gym-log-label strong { color: var(--ice); }
-.gym-main kbd { display: inline-block; border: 1px solid currentColor; border-radius: 5px; padding: 1px 5px; font: 600 11px var(--suite-font-mono), monospace; }
-.gym-session:has(:focus, .gym-tools[open]) .gym-shortcut { visibility: hidden; }
-@media (hover: none) and (pointer: coarse) {
-  .gym-shortcut { display: none; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .gym-focus, .gym-rest { animation: gym-enter 180ms ease-out; }
-  @keyframes gym-enter { from { opacity: .45; transform: translateY(5px); } }
-}
 @media (max-width: 1023px) {
   .gym-grid { display: block; max-width: 640px; padding: 8px 10px; }
   .gym-grid > * { position: static; max-height: none; overflow: visible; display: none; }
@@ -99,7 +103,7 @@
 .gym-highlights > div { margin: 14px 0; padding: 16px; border-radius: 14px; background: #112427; color: #e9f6f7; }
 .gym-highlights h2 { font-size: 16px; color: #78e6dc; font-weight: 700; }
 .gym-highlights p { font-size: 14px; margin-top: 6px; }
-.gym-main button.gym-bar:not(.gym-equipment *) { display: block; width: min(100%, 390px); margin: 8px auto 0; padding: 0 6px; background: radial-gradient(ellipse at center, #1c2a32, #10191f); }
+.gym-bar { width: min(100%, 310px); margin: 4px auto 0; }
 .gym-bar svg { display: block; width: 100%; }
 .gym-main .gym-bar + p { margin-top: 2px; }
 .gym-load { text-wrap: balance; }
@@ -119,8 +123,6 @@
 .gym-setup { min-width: 0; }
 .gym-setup:empty { display: none; }
 .gym-equipment { container-type: inline-size; margin: 0; }
-.gym-equipment summary { padding-block: 6px; }
-.gym-main .gym-setup:has(.gym-equipment[open]) button.gym-bar { display: none; }
 .gym-target { min-width: 0; }
 
 @container (min-width: 450px) {
@@ -133,8 +135,8 @@
   .gym-last { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .gym-last .rir-selector { flex-shrink: 0; }
   .gym-last > div:first-child { min-width: 0; }
-  .gym-load { font-size: clamp(30px, 6.4cqi, 54px); }
-  .gym-rest .gym-row button { padding-inline: 4px; font-size: 14px; }
+  .gym-load { font-size: clamp(24px, 14cqi, 48px); }
+  .gym-main .gym-rest .gym-row button { padding-inline: 4px; font-size: 14px; }
 }
 @container (max-width: 560px) {
   .gym-last .rir-selector-label { position: absolute; clip-path: inset(50%); }
@@ -143,20 +145,26 @@
   .gym-clock { min-width: 36%; }
   .gym-rest .gym-clock strong { font-size: clamp(40px, 13cqi, 62px); }
   .gym-main .gym-rest .gym-row button { min-height: 42px; }
-  .gym-log-label .gym-shortcut { font-size: 12px; }
-  .gym-rest .gym-row button { font-size: 12px; padding: 2px; line-height: 1.15; }
-  .gym-equipment .barbell-inline-weight .weight-stepper-controls > button { width: 36px !important; }
+  .gym-main .gym-rest .gym-row button { font-size: 12px; padding: 2px; line-height: 1.15; }
+
 }
 @container (max-width: 449px) {
   .gym-focus { padding-top: 8px; }
   .gym-phase { gap: 6px; }
+  .gym-bar { max-width: 210px; }
+  .gym-sets { gap: 3px; margin-bottom: 5px; }
+  .gym-main .gym-sets button { flex-basis: 34px; font-size: 11px; }
+  .gym-main .gym-tools button { font-size: 12px; padding-inline: 5px; }
   .gym-phase small { font-size: 10px; letter-spacing: .06em; }
-  .gym-focus h1 { font-size: 20px; margin-block: 6px; }
+  .gym-focus h1 { font-size: 20px; }
   .gym-target p { display: inline-block; margin: 4px 5px; font-size: 13px; }
-  .gym-load { font-size: clamp(30px,10cqi,42px); }
+  .gym-load { font-size: clamp(27px, 10cqi, 38px); }
+  .gym-goal { justify-content: center; }
   .gym-last { padding: 0 6px 4px; font-size: 13px; }
   .gym-last .rir-selector-label { position: static; clip-path: none; }
   .gym-last .rir-selector { justify-content: space-between; }
   .gym-main .gym-bar + p { font-size: 14px; }
-  .gym-main button.gym-bar:not(.gym-equipment *) { margin-top: 0; max-width: 300px; }
+}
+@container (max-width: 560px) {
+  .gym-rest .gym-row .primary:nth-child(3) { grid-column: 1 / -1; }
 }

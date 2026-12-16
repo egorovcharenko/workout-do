@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PLATE_COLORS } from "../components/session/plateColors.js";
-import { barPreview, platePlan, repOptions } from "../lib/legacy/gym-display.js";
+import { barPreview, defaultReps, platePlan, repOptions } from "../lib/legacy/gym-display.js";
 
 test("V3 changes plates from the actual previous stack, outside first", () => {
   const exercise = { isBarbell: true, sets: [{weight:45}, {weight:95}, {weight:135}] };
@@ -43,7 +43,7 @@ test("gym layout renders the real timeline, active rep buttons and recovery", ()
   });
   const GymSession = component("GymSession", {
     "@/lib/legacy/shared": { TEST_MODE: true }, "@/lib/legacy/bar-stack": { platesForExerciseSet },
-    "./plateColors": { PLATE_COLORS }, "@/lib/legacy/gym-display": { barPreview, repOptions }, "@/lib/legacy/workout-recap": { recapLoadLabel },
+    "./plateColors": { PLATE_COLORS }, "@/lib/legacy/gym-display": { barPreview, defaultReps, repOptions }, "@/lib/legacy/workout-recap": { recapLoadLabel },
     "./ActiveSetBlock": { EquipmentControls: empty }, "./EquipmentIcon": { EquipmentIcon: empty },
     "./LoadProgression": { LoadProgression: empty }, "./RirSelector": { RirSelector: empty },
   });
@@ -52,13 +52,21 @@ test("gym layout renders the real timeline, active rep buttons and recovery", ()
   const render = rest => renderToStaticMarkup(React.createElement(GymSession, { exercises, index: 0, timeline, remaining: 60, rest }));
   const lift = render(null);
   assert.match(lift, /Timeline row/);
-  assert.match(lift, /Log 8 reps/);
+  assert.match(lift, /Log 8 reps" aria-pressed="true"/);
+  assert.equal(defaultReps({repGuidance:{suggested:2}}), 2);
+  assert.deepEqual(repOptions({}, 999), [995,996,997,998,999]);
+  assert.deepEqual(repOptions({}, 9), [7,8,9,10,11]);
   assert.match(lift, /Per side · 45 lb/);
   assert.equal(lift.match(/>45<\/text>/g).length, 2);
   assert.ok(lift.includes(PLATE_COLORS[45].bg));
   const recovering = render({ total: 90, left: 65 });
   assert.match(recovering, /1:05/);
   assert.doesNotMatch(recovering, /Log 8 reps/);
+  assert.equal(render({ total: 90, left: 0 }), lift);
+  assert.doesNotMatch(lift + recovering, /<details|<input|Enter|Next set/);
+  assert.match(lift, /Higher rep counts/);
+  assert.match(lift, /Lower rep counts/);
+  assert.match(lift, /Select set 1/);
 });
 
 test("preview highlights only plates added after the retained stack", () => {

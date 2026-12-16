@@ -1,0 +1,55 @@
+.belt {
+  color: #f4f8fa;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps, .plates {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.steps {
+  grid-template-columns: 1fr 1fr minmax(72px, 2fr) 1fr 1fr;
+  align-items: center;
+  font-size: clamp(14px, 5cqi, 20px);
+}
+
+.belt button {
+  color: inherit;
+  background: #19262e;
+  border: 1px solid #36434c;
+  border-radius: 9px;
+  min-width: 0;
+  min-height: 40px;
+  font: 650 clamp(12px, 4cqi, 15px) var(--suite-font-mono, monospace);
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.loaded {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: 40px;
+  gap: 4px;
+  color: #adbec9;
+  font-size: 12px;
+  padding: 4px 0;
+}
+
+.loaded button {
+  min-height: 32px;
+  min-width: 36px;
+  padding: 0 4px;
+}
+
+.plates button {
+  border-bottom: 3px solid var(--plate, #78e6dc);
+}
+
+.belt button:active {
+  background: #285151;
+}
