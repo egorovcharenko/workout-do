@@ -1,3 +1,4 @@
+import { renderSessionList } from "../components/home/history.js";
 import { equipmentKind, setupFor } from "../lib/home-gym.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +18,7 @@ function homeHarness(settings = {}, today = '2026-09-18') {
   const state = { loaded: true, history: [], lastSession: {}, measurements: [] };
   const elements = { planEditorText: { value: '' }, planEditorError: { style: {} } };
   const saves = [];
-  const context = vm.createContext({ equipmentKind, setupFor, ...shared, ...overview, ...trainingBlock, mainProgramSchedule, nextProgramWorkout, programWorkouts, storedSessionProgress, EXERCISE_MUSCLES, legacyNamesFor, state,
+  const context = vm.createContext({ renderSessionList, equipmentKind, setupFor, ...shared, ...overview, ...trainingBlock, mainProgramSchedule, nextProgramWorkout, programWorkouts, storedSessionProgress, EXERCISE_MUSCLES, legacyNamesFor, state,
     renderLatestWorkoutRecap: (history, active) => renderLatestWorkoutRecap(history, active, today),
     localDate: () => today,
     trainingBlockStatus: settings => trainingBlock.trainingBlockStatus(settings, today),
@@ -146,11 +147,11 @@ test('old paused or ended settings do not change what is up next', () => {
 
 test('all-time progress is a dedicated menu destination', () => {
   const h = homeHarness();
-  assert.match(h.html(), /href="#progress">All-time progress/);
+
   assert.doesNotMatch(h.html(), /aria-label="All-time progress"/);
-  h.state.progressPage = true;
+  h.state.page = "progress";
   assert.match(h.html(), /aria-label="All-time progress"/);
-  assert.match(h.html(), /href="#home"/);
+
   assert.doesNotMatch(h.html(), /training-board/);
 });
 
@@ -161,4 +162,16 @@ test('up next is simply the workout after the last one finished', () => {
   const html = h.html();
   assert.match(html, /class="home-start" href="\/session\?w=strength-accessories-1">Start Dips Focus/);
   assert.doesNotMatch(html, /home-missed|Rest recommended|Next days/);
+});
+
+
+test('history and tools are separate from the training board', () => {
+  const h = homeHarness();
+  h.state.page = 'history';
+  h.state.history = [{id:'1', workout_name:'Strength A', date:'2026-09-01', sets:[{exercise:'Test', weight_lb:100, reps:7}]}];
+  assert.match(h.html(), /100 lb × 7/);
+  assert.doesNotMatch(h.html(), /training-board|Upload missing/);
+  h.state.page = 'tools';
+  assert.match(h.html(), /Upload missing workouts/);
+  assert.doesNotMatch(h.html(), /training-board|journal-entry/);
 });

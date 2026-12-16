@@ -88,7 +88,7 @@ function openSLHistorySync() {
           <li>An alert summarizes what was uploaded vs. already there; refresh your workouts page.</li>
         </ol>
       </div>
-      <button id="sl-history-copy-btn" onclick="window.copySLHistorySnippet()" style="width:100%;margin-top:12px;background:#F3F4F6;border:none;color:#fff;font-family:inherit;font-size:14px;font-weight:700;padding:11px 0;border-radius:10px;cursor:pointer">Copy sync snippet</button>
+      <button id="sl-history-copy-btn" onclick="window.copySLHistorySnippet()" style="width:100%;margin-top:12px;background:#78e6dc;border:none;color:#082321;font-family:inherit;font-size:14px;font-weight:700;padding:11px 0;border-radius:10px;cursor:pointer">Copy sync snippet</button>
       <textarea readonly onfocus="this.select()" style="width:100%;margin-top:10px;height:64px;background:#0B0F14;border:1px solid #293445;border-radius:8px;color:#9ca3af;font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:8px;resize:vertical;box-sizing:border-box">${esc(snippet)}</textarea>
       <p style="color:#9ca3af;font-size:13px;line-height:1.5;margin:10px 0 0">
         Note: this uses Strength Level's unofficial API and is against their Terms of Service. It uploads only your own data.

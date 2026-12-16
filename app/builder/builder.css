@@ -1,6 +1,6 @@
 :root { color-scheme: dark; }
 html, body { background: #0B0F14; }
-.bld-page { --bld-text:#E5E7EB; --bld-strong:#F3F4F6; --bld-muted:#9CA3AF; --bld-faint:#6B7280; --bld-accent:#3B82F6; --bld-accent-light:#60A5FA; --bld-bands:#C084FC; --bld-red:#F87171; --bld-amber:#FBBF24; --bld-green:#34D399;
+.bld-page { --bld-text:#E5E7EB; --bld-strong:#F3F4F6; --bld-muted:#9CA3AF; --bld-faint:#6B7280; --bld-accent:#18776f; --bld-accent-light:#78e6dc; --bld-bands:#C084FC; --bld-red:#F87171; --bld-amber:#FBBF24; --bld-green:#34D399;
   max-width:1680px; margin:0 auto; padding:18px 16px 110px; display:flex; flex-direction:column; gap:18px; color:var(--bld-text); font-family:var(--suite-font-sans),system-ui,sans-serif; min-height:100vh; }
 .bld-page * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 .bld-page button, .bld-page input, .bld-page select { font-family:inherit; }

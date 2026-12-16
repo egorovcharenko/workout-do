@@ -33,46 +33,38 @@ function WorkoutCompleteScreen({ workoutName, elapsedSec, exercises, sessionDate
   return (
     <main className="workout-recap-screen">
       <div className="workout-recap-container">
-        <article className="workout-recap" aria-label="Workout recap">
-          <header className="workout-recap-header">
-            <div className="workout-recap-eyebrow">
-              <span>{testMode ? "Test workout · not saved" : "Workout complete"}</span>
+        <article className="session-report" aria-label="Workout recap">
+          <header>
+            <div className="report-label">{testMode ? "Test workout · not saved" : "Workout complete"}
               <time dateTime={sessionDate}>{recapDate(sessionDate)}</time>
             </div>
-            <div className="workout-recap-heading-row"><h1>{workoutDisplayName(workoutName)}</h1>
-          <dl className="workout-recap-metrics">
-            <div><dt>Time</dt><dd>{recapDuration(elapsedSec)}</dd></div>
-            <div><dt>Working sets</dt><dd>{recap.workingSets}</dd></div>
-            <div><dt>Reps</dt><dd>{recap.reps}</dd></div>
-          </dl></div>
+            <h2>{workoutDisplayName(workoutName)}</h2>
+            <dl>
+              <div><dt>Time</dt><dd>{recapDuration(elapsedSec)}</dd></div>
+              <div><dt>Working sets</dt><dd>{recap.workingSets}</dd></div>
+              <div><dt>Reps</dt><dd>{recap.reps}</dd></div>
+              <div><dt>Warm-ups</dt><dd>{recap.warmupSets}</dd></div>
+            </dl>
           </header>
-          {timeDomain && <div className="workout-recap-chart-header"><div /><div dangerouslySetInnerHTML={{ __html: renderRecapTimeHeader(timeDomain) }} /></div>}
-          <ol className="workout-recap-exercises">
-            {recap.exercises.map((exercise, index) => (
-              <li className="workout-recap-exercise" key={index}>
-                <div className={(trends[exercise.name] || volumes[exercise.name]) ? "workout-recap-results has-trend" : "workout-recap-results"}><div className="workout-recap-details">
-                <div className="workout-recap-exercise-heading"><h2>{exercise.name}</h2></div>
-                <div className="workout-recap-detail-body"><div className="workout-recap-set-groups">
-                {exercise.groups.length ? exercise.groups.map((group, groupIndex) => (
-                  <div className="workout-recap-set-group" key={groupIndex}>
-                    <span className="workout-recap-load">{group.load}</span>
-                    <span className="workout-recap-reps"><span className="workout-recap-times">× </span><strong>{group.reps.join("·")}</strong><small> reps</small></span>
-                  </div>
-                )) : <p className="workout-recap-warmup-only">{exercise.warmupSets} warm-up {exercise.warmupSets === 1 ? "set" : "sets"} only</p>}
+          {timeDomain && <div className="result-key">
+            <div><span>Est. 1RM</span><span>Max weight</span><span>Volume</span></div>
+            <div dangerouslySetInnerHTML={{ __html: renderRecapTimeHeader(timeDomain) }}/>
+          </div>}
+          <ol>
+            {recap.exercises.map(({ name, groups, warmupSets }, index) => (
+              <li key={index} className="result-row">
+                <div className="workout-recap-details">
+                  <h3>{name}</h3>
+                  {groups.length ? groups.map((group, i) => (
+                    <div key={i} className="result-set"><b>{group.load}</b> <span>×</span> <strong>{group.reps.join("·")}</strong></div>
+                  )) : <small>{warmupSets} warm-up {warmupSets === 1 ? "set" : "sets"} only</small>}
+                  <div className="result-values" dangerouslySetInnerHTML={{ __html: renderRecapTrendMetrics(trends[name]) + renderVolumeMetric(volumes[name]) }}/>
                 </div>
-                {(trends[exercise.name] || volumes[exercise.name]) && <div className="workout-recap-metric-summary" dangerouslySetInnerHTML={{ __html: renderRecapTrendMetrics(trends[exercise.name]) + renderVolumeMetric(volumes[exercise.name]) }} />}
-                </div>
-                </div>
-                {(trends[exercise.name] || volumes[exercise.name]) && <div className="workout-recap-trend" dangerouslySetInnerHTML={{ __html: renderRecap1rm(trends[exercise.name], timeDomain) + renderRecapMonthlyChanges(trends[exercise.name], timeDomain) + renderVolumeSparkline(volumes[exercise.name], timeDomain) }} />}
-                </div>
+                <div className="workout-recap-trend" dangerouslySetInnerHTML={{ __html: renderRecap1rm(trends[name], timeDomain) + renderRecapMonthlyChanges(trends[name], timeDomain) + renderVolumeSparkline(volumes[name], timeDomain) }}/>
               </li>
             ))}
           </ol>
           {recap.exercises.length === 0 && <p className="workout-recap-empty">No sets logged.</p>}
-          <footer className="workout-recap-footer">
-            <span>{recap.warmupSets > 0 ? `+ ${recap.warmupSets} warm-up ${recap.warmupSets === 1 ? "set" : "sets"}` : `${recap.exercises.length} ${recap.exercises.length === 1 ? "exercise" : "exercises"}`}</span>
-            <span className="workout-recap-brand">workouts</span>
-          </footer>
         </article>
 
         <div className="workout-recap-actions">

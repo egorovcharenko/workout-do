@@ -3,7 +3,7 @@
 // warm-ups, supersets, names), drag exercises within and between workouts,
 // and see each workout's length and the weekly sets per muscle it adds up to.
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+
 import { api } from "@/lib/db/api";
 import { MAIN_WORKOUTS, estimateTemplateWorkoutDuration, workoutDisplayName } from "@/lib/legacy/shared";
 import {
@@ -354,12 +354,11 @@ export default function BuilderApp() {
     }
   };
 
-  if (!draft) return <main className="bld-page"><p className="bld-muted">{status || "Loading…"}</p></main>;
+  if (!draft) return <main className="bld-page"><h1>Workout builder</h1><p className="bld-muted" role="status">{status || "Loading program…"}</p></main>;
 
   return (
     <main className="bld-page" onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
       <header className="bld-header">
-        <Link className="bld-back" href="/" aria-label="Back to workouts">‹ Workouts</Link>
         <h1>Workout builder</h1>
       </header>
 

@@ -1,25 +1,3 @@
-// ─── file: workout-ui-utils.js ───
-// UI Utilities for Workout Tracker (home page)
-
-import { api } from "@/lib/db/api";
-import { state } from "./state";
-import { render } from "./shell";
-
-async function showMeasurements() {
-  state.screen = "measurements";
-  history.replaceState(null, '', '#measurements');
-  render();
-  if (!state.measurements) {
-    try {
-      state.measurements = await api.measurements();
-    } catch (e) {
-      console.warn('[MEASUREMENTS] load failed:', e);
-      state.measurements = [];
-    }
-    render();
-  }
-}
-
 function scrollToSelected() {
   document.querySelectorAll('.scroll-row').forEach(row => {
     const target = row.querySelector('[data-scroll-target]');
@@ -31,4 +9,4 @@ function scrollToSelected() {
   });
 }
 
-export { showMeasurements, scrollToSelected };
+export { scrollToSelected };

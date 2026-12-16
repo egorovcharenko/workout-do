@@ -3,7 +3,7 @@
 
 import { state } from "./state";
 import { renderHome } from "./home";
-import { renderMeasurements } from "./measurements";
+
 import { scrollToSelected } from "./utils";
 
 // All trackable muscle groups with display info
@@ -34,8 +34,12 @@ function render() {
   const app = document.getElementById("app");
   if (!app) return;
   const draft = state.planEditorOpen ? document.getElementById('planEditorText')?.value : undefined;
-  if (state.screen === "home") app.innerHTML = renderHome();
-  else if (state.screen === "measurements") app.innerHTML = renderMeasurements();
+  const inputs = Array.from(app.querySelectorAll('input[id^="meas-"]'), el => [el.id, el.value]);
+  app.innerHTML = renderHome();
+  for (const [id, value] of inputs) {
+    const field = document.getElementById(id);
+    if (field) field.value = value;
+  }
   if (draft !== undefined) {
     const textarea = document.getElementById('planEditorText');
     if (textarea) textarea.value = draft;

@@ -4,7 +4,7 @@
 // importer (and window.state, for inline onclick handlers) shares it.
 // State
 export let state = {
-  screen: "home", // home | measurements
+  page: "home",
   loaded: false, // true once loadHomeData resolves; home shows shimmers until then
   history: [],
   lastSession: {},

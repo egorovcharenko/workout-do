@@ -94,10 +94,10 @@ export function renderProgress(history, measurements, options = {}) {
 }
 
 export function renderProgressModel({ groups, trends, timeDomain, insights }, options = {}) {
-  return `<section class="workout-recap home-history-progress" aria-label="All-time progress">
-    <header class="workout-recap-header"><div class="workout-recap-heading-row"><h2 class="workout-recap-title">All-time progress</h2>${options.headerControls || ''}</div></header>
+  return `<section class="workout-recap home-history-progress" aria-label="${options.bodyOnly ? "Body trends" : "All-time progress"}">
+    ${options.bodyOnly ? "" : `<header class="workout-recap-header"><div class="workout-recap-heading-row"><h2 class="workout-recap-title">All-time progress</h2>${options.headerControls || ''}</div></header>`}
     ${renderInsights(insights)}
-    ${timeDomain ? `<div class="workout-recap-chart-header"><span class="progress-caption">Latest sets & measurements</span>${renderRecapTimeHeader(timeDomain)}</div>` : ''}
+    ${timeDomain ? `<div class="workout-recap-chart-header"><span class="progress-caption">${options.bodyOnly ? "Measurements" : "Latest sets & measurements"}</span>${renderRecapTimeHeader(timeDomain)}</div>` : ''}
     ${groups.map(group => `<section class="progress-group" aria-label="${esc(group.label)}"><h2 class="progress-group-title">${esc(group.label)}</h2>
       <ol class="workout-recap-exercises">${group.exercises.map(exercise => {
         const points = trends[exercise.name];

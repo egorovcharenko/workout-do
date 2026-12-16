@@ -19,6 +19,7 @@ import { EXERCISE_MUSCLES } from "@/lib/legacy/standards";
 import { loadSkippedExercises } from "@/lib/legacy/session-persistence";
 import { legacyNamesFor } from "@/lib/legacy/exercise-renames";
 import { state } from "./state";
+import { renderSessionList } from "./history";
 import { renderCalendar } from "./calendar";
 import { renderMeasurementsCard } from "./measurementsCard";
 import { render } from "./shell";
@@ -347,8 +348,9 @@ function homeTokens() {
 }
 
 function renderHomeSkeleton() {
+  if (state.page && state.page !== 'home') return `<main class="home-page report-page" aria-busy="true" aria-label="Loading ${escapeHtml(state.page)}"><div class="shimmer" style="height:62px"></div><div class="shimmer" style="height:240px"></div></main>`;
   return `<main class="home-page" style="${homeTokens()}" aria-busy="true" aria-label="Loading workouts">
-    <header class="home-header"><div><div class="home-date">${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</div><h1>Home gym</h1></div></header>
+    <header class="home-header"><h1>Today</h1></header>
     <section class="training-plan">${[28, 20, 130, 56].map(height => `<div class="shimmer" style="height:${height}px"></div>`).join('')}</section>
     <div class="shimmer" style="height:190px"></div><div class="shimmer" style="height:70px"></div><div class="shimmer" style="height:120px"></div>
   </main>`;
@@ -392,10 +394,6 @@ function renderOverview() {
 
 function renderHome() {
   if (!state.loaded) return renderHomeSkeleton();
-  if (state.progressPage) return `<main class="home-page report-page" style="${homeTokens()}">
-    <a class="report-back" href="#home">← Home gym</a>
-    ${renderMeasurementsCard()}
-  </main>`;
   const deloadOn = false;
   const getExpectedSets = (w) => {
     let count = 0;
@@ -453,16 +451,31 @@ function renderHome() {
     }
   }
 
+  if (state.page && state.page !== 'home') {
+    let content;
+    if (state.page === 'history') {
+      content = `<h1>Workout history</h1>${renderActivity()}<section>${renderSessionList(state.history || [], state._activeSessions || [], localDate(), escapeHtml)}</section>`;
+    } else if (state.page === 'tools') {
+      content = `<h1>Tools</h1>
+      <section class="home-tests"><h2 class="home-label">Test mode · nothing saved</h2><div>${program.filter(w => w.kind !== 'optional').map(w => `<a class="home-chip" href="/session?w=${w.id}&test=1">${escapeHtml(workoutDisplayName(w.name))}</a>`).join('')}</div></section>
+      <button class="home-chip home-sync" onclick="window.openSLHistorySync()">Upload missing workouts to Strength Level</button>
+      `;
+    } else {
+      content = renderMeasurementsCard(state.page === 'measurements');
+    }
+    return `<main class="home-page report-page" style="${homeTokens()}">
+      ${isOngoing ? `<a class="resume-link" href="/session?w=${encodeURIComponent(activeWorkout.id)}">Resume ${escapeHtml(workoutDisplayName(activeWorkout.name))} →</a>` : ''}
+      ${state.loadError ? '<p role="alert">Couldn’t load your data. Reload to try again.</p>' : ''}
+      ${content}
+    </main>`;
+  }
+
   const hero = renderWorkoutCard(activeWorkout, true, isOngoing, logged, expected, pct);
   // Every program workout, in rotation order; the one in the card above is marked.
   const remaining = program.map(w => renderWorkoutCard(w, false, false, 0, 0, 0,
     w.id === activeWorkout.id ? (isOngoing ? 'In progress' : 'Up next') : '')).join('');
   return `<main class="home-page" style="${homeTokens()}">
-    <header class="home-header"><div class="gym-brand"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#78e6dc"/><path stroke="#082321" stroke-width="3.3" stroke-linecap="round" d="M7 20h26M10 15v10m5-14v18m10-18v18m5-14v10"/></svg><div><h1>Home gym</h1><div class="home-date">${getSessionDateStr()}</div></div></div><div class="gym-menu-wrap">
-      <button class="home-chip" popovertarget="gym-links">Menu <span aria-hidden="true">⌄</span></button>
-      <nav id="gym-links" popover aria-label="Home gym">
-        <a href="#progress">All-time progress</a><a href="/builder">Edit workouts</a>
-      </nav></div></header>
+    <header class="home-header"><h1>Today</h1><div class="home-date">${getSessionDateStr()}</div></header>
     ${state.loadError ? '<p role="alert" class="home-note">Your workout data could not be loaded. Reload to try again.</p>' : ''}
     <div class="training-board">
     ${hero}
@@ -471,10 +484,6 @@ function renderHome() {
     </div>
     <div class="training-review">${renderActivity()}${renderOverview()}</div>
     ${state.planEditorOpen ? renderPlanEditor() : ''}
-    <details class="home-details home-tools" ${state.toolsOpen ? 'open' : ''} ontoggle="state.toolsOpen=this.open"><summary>Tools</summary>
-      <section class="home-tests"><h2 class="home-label">Test mode · nothing saved</h2><div>${program.filter(w => w.kind !== 'optional').map(w => `<a class="home-chip" href="/session?w=${w.id}&test=1">${escapeHtml(workoutDisplayName(w.name))}</a>`).join('')}</div></section>
-      <button class="home-chip home-sync" onclick="window.openSLHistorySync()">Upload missing workouts to Strength Level</button>
-    </details>
   </main>`;
 }
 

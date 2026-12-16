@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import AppNavigation from "../AppNavigation";
 import { workoutDisplayName, T, estimateTemplateWorkoutDuration } from "@/lib/legacy/shared";
 import { DurationReadout } from "./DurationReadout";
 import { SaveStatus } from "./SaveStatus";
 
 // ─── file: workout-session-header.js ───
 
-function Header({ workout, workouts, onPickWorkout, onAbandon, abandonSummary, done, total, elapsedSec, durationMeta, deload, homeHref = "/" }) {
+function Header({ workout, workouts, onPickWorkout, onAbandon, abandonSummary, done, total, elapsedSec, durationMeta, deload }) {
   const pct = total ? (done / total) * 100 : 0;
   const m = Math.floor(elapsedSec / 60);
   const s = String(elapsedSec % 60).padStart(2, "0");
@@ -52,7 +52,7 @@ function Header({ workout, workouts, onPickWorkout, onAbandon, abandonSummary, d
     <div className="session-header glass-bar" style={{ padding: "14px 18px 14px", position: "sticky", top: 0, zIndex: 5 }}>
       <div className="session-header-top" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-          <Link href={homeHref} style={{ color: T.accent, fontSize: 16, fontWeight: 600, textDecoration: "none", flexShrink: 0 }} title="Home">← Back</Link>
+          <AppNavigation compact/>
           <div data-workout-menu style={{ position: "relative", minWidth: 0 }}>
             <button
               onClick={hasMenu ? () => setOpen(o => !o) : undefined}

@@ -9,7 +9,8 @@
 // /workout -> /session navigation target, and the window attachments below
 // were changed from the original.
 
-import { useEffect, useRef } from "react";
+import AppNavigation, { homeSection } from "../AppNavigation";
+import { useEffect, useRef, useState } from "react";
 import { ALL_WORKOUTS as WORKOUTS, localDate } from "@/lib/legacy/shared";
 import { api } from "@/lib/db/api";
 import { setSessionStateCache } from "@/lib/legacy/session-persistence";
@@ -26,7 +27,7 @@ import {
   UNIFIED_GROUPS,
 } from "./sparklines";
 import { renderCalendar, changeCalendarMonth } from "./calendar";
-import { renderWorkoutSummaryCard } from "./summary";
+
 import { renderMeasurementsCard } from "./measurementsCard";
 import {
   renderWorkoutMuscleMap,
@@ -38,14 +39,9 @@ import {
   closePlanEditor,
   savePlanEditor,
 } from "./home";
-import { getExDurs, renderSessionList } from "./history";
+
 import {
-  _measurementPairedSparkline,
-  _measurementSparkline,
   _formatMeasurementDate,
-  _measurementDelta,
-  renderMeasurementsSection,
-  renderMeasurements,
   _renderMeasurementForm,
   reloadMeasurements,
   submitMeasurement,
@@ -53,7 +49,7 @@ import {
 } from "./measurements";
 import { loadHomeData } from "./persistence";
 import { openSLHistorySync, closeSLHistorySync } from "./strengthLevelSync";
-import { showMeasurements, scrollToSelected } from "./utils";
+import { scrollToSelected } from "./utils";
 import { formatTime, startWorkout, render, MUSCLE_GROUPS } from "./shell";
 
 function initHomeApp() {
@@ -78,8 +74,7 @@ function initHomeApp() {
     // workout-ui-home-calendar.js
     renderCalendar,
     changeCalendarMonth,
-    // workout-ui-home-summary.js
-    renderWorkoutSummaryCard,
+
     // workout-ui-home-measurements-card.js
     renderMeasurementsCard,
     // workout-ui-home.js
@@ -91,16 +86,8 @@ function initHomeApp() {
     openPlanEditor,
     closePlanEditor,
     savePlanEditor,
-    // workout-ui-history.js
-    getExDurs,
-    renderSessionList,
     // workout-ui-measurements.js
-    _measurementPairedSparkline,
-    _measurementSparkline,
     _formatMeasurementDate,
-    _measurementDelta,
-    renderMeasurementsSection,
-    renderMeasurements,
     _renderMeasurementForm,
     reloadMeasurements,
     submitMeasurement,
@@ -112,7 +99,6 @@ function initHomeApp() {
     openSLHistorySync,
     closeSLHistorySync,
     // workout-ui-utils.js
-    showMeasurements,
     scrollToSelected,
     // workout-ui-shell.js
     formatTime,
@@ -138,14 +124,16 @@ function initHomeApp() {
 
 export default function HomeApp() {
   const rootRef = useRef(null);
+  const [page, setPage] = useState(homeSection);
 
   useEffect(() => {
     const navigate = () => {
-      state.progressPage = location.hash === "#progress";
+      state.page = homeSection();
+      setPage(state.page);
       render();
       window.scrollTo(0, 0);
     };
-    state.progressPage = location.hash === "#progress";
+    state.page = homeSection();
     initHomeApp();
     window.addEventListener("hashchange", navigate);
     const trapPlanFocus = (event) => {
@@ -178,5 +166,9 @@ export default function HomeApp() {
     };
   }, []);
 
-  return <div id="app" ref={rootRef} />;
+  useEffect(() => {
+    document.title = page[0].toUpperCase() + page.slice(1) + " · Home gym";
+  }, [page]);
+
+  return <><AppNavigation current={page}/><div id="app" ref={rootRef} /></>;
 }

@@ -1,0 +1,27 @@
+.gym-nav {display:flex;align-items:center;gap:5px;font-family:var(--suite-font-sans),system-ui,sans-serif;color:#b7c6cf}
+.gym-nav:not(.compact) {position:sticky;top:0;z-index:24;padding:10px max(14px,calc((100% - 1120px)/2));background:#090e12f7;border-bottom:1px solid #233139}
+.gym-nav a,.gym-nav button {display:flex;align-items:center;gap:8px;padding:0 14px;border:0;border-radius:10px;min-height:42px;color:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;background:transparent}
+.gym-nav button {anchor-name:--gym-button}
+.gym-nav .gym-wordmark {margin-right:auto;padding-left:0;font-size:19px;letter-spacing:-.7px;color:#f6fafa}
+.gym-wordmark svg {background:#78e6dc;color:#082321;padding:5px;border-radius:10px;width:34px;height:34px}
+.gym-nav a:hover,.gym-nav button:hover {color:white;background:#1c272f}
+.gym-nav [aria-current],.gym-nav .selected,.gym-nav button:has(+ :popover-open) {color:#78e6dc;background:#153032}
+.gym-nav.compact button {padding:0 6px;color:#78e6dc}
+#gym-menu {position:fixed;inset:62px 14px auto auto;margin:0;min-width:216px;padding:6px;background:#121d24;color:#dae6eb;border:1px solid #34454c;border-radius:15px;box-shadow:0 12px 36px #0008}
+.compact #gym-menu {inset:64px auto auto 14px}
+@supports (position-anchor: --gym-button) {
+  #gym-menu {position-anchor:--gym-button;top:calc(anchor(bottom) + 6px);right:anchor(right)}
+  .compact #gym-menu {left:anchor(left);right:auto}
+}
+@media(max-width:760px) {
+  .gym-nav:not(.compact) {position:fixed;inset:auto 0 0;border-top:1px solid #26343b;padding:5px 4px calc(5px + env(safe-area-inset-bottom));gap:2px}
+  .gym-nav .gym-wordmark {display:none}
+  .gym-nav:not(.compact)>:is(a:not(.gym-wordmark),button) {flex:1;flex-direction:column;gap:3px;padding:5px 0;font-size:11px;line-height:15px}
+  .gym-nav:not(.compact) #gym-menu {inset:auto 10px calc(66px + env(safe-area-inset-bottom)) auto}
+  .gym-nav.compact button span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .gym-nav + #app .home-page {padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .gym-nav + .bld-page {padding-bottom:calc(180px + env(safe-area-inset-bottom))}
+  .bld-page .bld-savebar {bottom:calc(59px + env(safe-area-inset-bottom));padding-bottom:12px}
+}
+.gym-message {max-width:680px;margin:48px auto;padding:20px;color:#e8f4f6}
+.gym-message a,.gym-message button {display:inline-block;color:#78e6dc;cursor:pointer;padding:12px 0}

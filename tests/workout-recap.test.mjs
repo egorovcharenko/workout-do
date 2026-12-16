@@ -157,7 +157,7 @@ test('screenshot card shows the workout and actual sets with controls outside it
   assert.match(card, /<strong>8·7<\/strong>/);
   assert.match(card, /BW/);
   assert.match(card, /<strong>7·6<\/strong>/);
-  assert.match(card, /\+ 1 warm-up set/);
+  assert.match(card, /Warm-ups<\/dt><dd>1<\/dd>/);
   assert.doesNotMatch(card, /<button|<input|<select|165|saved to your history|Suggested/);
   assert.match(html.slice(html.indexOf('</article>')), /Review sets/);
   assert.match(html.slice(html.indexOf('</article>')), /Finish &amp; exit/);

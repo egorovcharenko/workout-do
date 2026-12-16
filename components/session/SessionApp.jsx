@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useState, useEffect, useRef, useMemo } from "react";
-import Link from "next/link";
+import AppNavigation from "../AppNavigation";
+import WorkoutLoading from "./WorkoutLoading";
 import { flushSync } from "react-dom";
 import { CABLE_CHEST_FLY, restoreChestFlyPrescription } from "@/lib/cable-chest-fly";
 import { SQUAT_EXERCISE, dropRetiredSquatWarmup } from "@/lib/squat-warmups";
@@ -393,15 +394,10 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
     const selectedSet = next[exIdx].sets[setIdx];
     if (!selectedSet) return;
     actions.onPickWeight(exIdx, setIdx, selectedSetWeight(selectedSet), next); };
-  if (!loaded) { return ( <div style={{ height: "100%", overflowY: "auto" }}>
-        <div style={{ maxWidth: 448, margin: "0 auto", minHeight: "100%", background: T.page }}>
-          <Header workout={workout} workouts={programWorkouts} onPickWorkout={onPickWorkout} done={0} total={0} elapsedSec={0} deload={!!window.SESSION_DELOAD} />
-          <div style={{ margin: "40px 16px", padding: "20px", textAlign: "center", color: T.muted, fontFamily: T.mono, fontSize: 13, border: `1px dashed ${T.cardBorder}`, borderRadius: 12 }}>
-            loading workout…
-          </div>
-        </div>
-      </div> ); }
-  if (loadError) return <div style={{ padding: 24, color: T.text }}><p role="alert">{loadError}</p><Link href="/" style={{ color: T.accentLight }}>Back to workouts</Link></div>;
+  if (!loaded) return <WorkoutLoading />;
+  if (loadError) return <><AppNavigation/><main className="gym-message">
+    <p role="alert">{loadError}</p><button onClick={() => location.reload()}>Try again</button>
+  </main></>;
   if (completion.showRecap) return <WorkoutCompleteScreen
     bodyweightLb={window.USER_SETTINGS?.bodyweight}
     workoutName={workout.name}
@@ -452,7 +448,9 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
       onSwapExercise={actions.onSwapExercise}
       onAddExercise={actions.onAddExercise}
       isFinished={isFinished} /> );
-  if (!shownExercise) return <div style={{ padding: 24 }}>No exercises. <Link href="/builder">Edit workouts</Link></div>;
+  if (!shownExercise) return <><AppNavigation/><main className="gym-message">
+    <p role="alert">No exercises in this workout.</p><a href="/builder">Edit program</a>
+  </main></>;
   const header = <Header
             workout={workout}
             workouts={programWorkouts}

@@ -91,3 +91,13 @@
 .gym-bar svg { display: block; width: 100%; }
 .gym-main .gym-bar + p { margin-top: 2px; }
 .gym-load { text-wrap: balance; }
+.gym-wait {display:flex;align-items:center;gap:16px;padding:18px;color:var(--sub)}
+.gym-loading i {display:block;border-radius:15px;background:#142028;height:94px;margin:14px 0}
+.gym-loading div:nth-child(2) i:first-child {height:36px;width:62%;background:#1b3a3a}
+.gym-loading div:nth-child(2) i:last-child {height:260px}
+.gym-loading div:last-child i {height:190px}
+.gym-grid.gym-loading div:nth-child(2) {display:block}
+@media(prefers-reduced-motion:no-preference) {
+  .gym-loading {animation:gym-wait 1s ease-in-out infinite alternate}
+  @keyframes gym-wait {to {opacity:.52}}
+}
