@@ -144,11 +144,14 @@ test('old paused or ended settings do not change what is up next', () => {
   }
 });
 
- test('home exposes all-time exercise and body progress at the bottom instead of the old history disclosure', () => {
-  const html = homeHarness().html();
-  assert.match(html, /aria-label="All-time progress"/);
-  assert.doesNotMatch(html, /<summary>History & measurements<\/summary>/);
-  assert.ok(html.indexOf('aria-label="All-time progress"') < html.indexOf('<summary>Tools</summary>'), 'Tools stay collapsed below progress');
+test('all-time progress is a dedicated menu destination', () => {
+  const h = homeHarness();
+  assert.match(h.html(), /href="#progress">All-time progress/);
+  assert.doesNotMatch(h.html(), /aria-label="All-time progress"/);
+  h.state.progressPage = true;
+  assert.match(h.html(), /aria-label="All-time progress"/);
+  assert.match(h.html(), /href="#home"/);
+  assert.doesNotMatch(h.html(), /training-board/);
 });
 
 test('up next is simply the workout after the last one finished', () => {

@@ -66,7 +66,7 @@ test('effort and consistency produce advice only with enough data', () => {
   assert.equal(buildInsights([], {}, { today }), null);
 });
 
-test('home progress carries insights, the public share snapshot never does, and names are escaped', () => {
+test('home progress carries insights, the public share snapshot never does, and removed panels stay hidden', () => {
   const sessions = [session(2, [set('Barbell Back Squat')]), session(9, [set('Barbell Back Squat')])];
   assert.ok(buildProgress(sessions, [], { today, insights: true }).insights);
   assert.equal(buildProgress(sessions, [], { today }).insights, undefined);
@@ -74,8 +74,9 @@ test('home progress carries insights, the public share snapshot never does, and 
   const html = renderInsights({ actions: [{ kind: 'low', severity: 2, text: '<img src=x>' }], muscles: [], lifts: [{ name: '<b>', status: 'new', value: 100, best: 100, sessions: 1, change: null, fromBest: 0 }],
     balance: { ratio: null }, rir: { counts: {}, rated: 0, total: 0 }, rhythm: { weeks: [0, 0, 0, 0, 0, 0, 0, 1], recent: 0.3, prior: 0 } });
   assert.doesNotMatch(html, /<img/);
-  assert.match(html, /&lt;b&gt;/);
-  assert.match(html, /What to change next/);
+  assert.doesNotMatch(html, /What to change next|Muscle focus|Time per set|>Lifts</);
+  assert.match(html, /Effort/);
+  assert.match(html, /Rhythm/);
 });
 
 test('several low muscles collapse into one action and imbalance outranks them', () => {
@@ -104,9 +105,7 @@ test('time per set and exercise comes from gaps between logged sets', () => {
   assert.equal(pace.exercises.find(ex => ex.name === 'Lat Pulldown').perSet, 120);
   assert.deepEqual(pace.workouts.map(w => w.minutes), [30, 30]);
   const html = renderInsights(buildInsights(sessions, {}, { today }));
-  assert.match(html, /Time per set and exercise/);
-  assert.match(html, /3:00/);
-  assert.match(html, /−60s/);
+  assert.doesNotMatch(html, /Time per set and exercise|Recent workout durations/);
 });
 
 test('a low-muscle suggestion recognizes an exercise done only under its pre-rename name', () => {

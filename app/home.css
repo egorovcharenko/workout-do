@@ -139,9 +139,6 @@ body:has(.home-scrim) { overflow:hidden; }
 .training-rotation {padding:14px 4px}
 .home-rotation {margin-top:6px}
 .home-row-badge {color:var(--mint);background:#153434}
-.training-board .home-workout-recap {background:#10191f;border-color:var(--edge);width:100%;max-width:none;margin:0}
-.training-board .workout-recap-header {border-top:0;padding-top:18px}
-.training-board .workout-recap-eyebrow>span {color:var(--mint)}
 .home-activity .trained,.training-plan .home-progress>span {background:#54beb6}
 @media(min-width:980px){
   .training-board {grid-template-columns:minmax(0, .92fr) minmax(0,1.08fr);grid-template-rows:auto 1fr;gap:16px 28px}
@@ -151,3 +148,61 @@ body:has(.home-scrim) { overflow:hidden; }
 }
 @media(max-width:979px){.home-page {max-width:680px}}
 @media(max-width:390px){.gym-brand svg{display:none}.home-header .home-chip{padding:0 10px}.home-header {gap:6px}}
+.gym-menu-wrap button {gap:10px;anchor-name:--gym-menu}
+#gym-links {position:fixed;inset:80px max(16px,calc((100vw - 1120px)/2)) auto auto;margin:0;padding:5px;background:#141e24;color:#eff7fa;border:1px solid #34454c;box-shadow:0 12px 36px #0007;border-radius:14px}
+@supports (position-anchor: --gym-menu) {
+  #gym-links {position-anchor:--gym-menu;top:calc(anchor(bottom) + 6px);right:anchor(right)}
+}
+#gym-links a,.report-back {display:flex;align-items:center;min-height:44px;padding:0 14px;color:inherit;font-weight:600;font-size:15px;border-radius:9px}
+#gym-links a:hover,#gym-links a:focus-visible {background:#21363a;color:var(--mint)}
+.report-page {max-width:860px;gap:0}
+.report-page .report-back {color:var(--mint);justify-self:start}
+.report-page .home-history-progress {margin-top:8px}
+.session-report {
+  --chart:40%; --soft:#a4b8c3; --blue:#93c5fd; --gold:#fbbf24; --purple:#c084fc;
+  container-type:inline-size; background:#10191f; border:1px solid #263942; border-radius:20px;
+  padding:clamp(15px,2vw,22px); color:#edf5fa;font-variant-numeric:tabular-nums;
+}
+.report-label {display:flex;justify-content:space-between;align-items:center;color:var(--mint);font:700 11px var(--suite-font-mono),monospace;letter-spacing:.11em;text-transform:uppercase}
+.report-label time {letter-spacing:0;color:var(--soft);text-transform:none;font-size:13px}
+.session-report h2 {margin:9px 0 16px;font-size:clamp(23px,6.5cqw,35px);line-height:1.09;letter-spacing:-.04em;overflow-wrap:anywhere}
+.session-report dl {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:11px 0;background:#19262d;border-radius:12px;margin:0 0 14px}
+.session-report dl div {display:flex;flex-direction:column-reverse;text-align:center;gap:3px}
+.session-report dl div+div {border-left:1px solid #32424b}
+.session-report dt {font-size:12px;color:var(--soft)}
+.session-report dd {font-size:clamp(16px,4.5cqw,23px);font-weight:720;margin:0;letter-spacing:-.035em}
+.session-report ol {margin:0;padding:0;list-style:none}
+.result-row,.result-key {display:grid;grid-template-columns:minmax(0,1fr) var(--chart);align-items:center;gap:14px}
+.result-key {padding-bottom:9px;text-align:center}
+.result-key>div:first-child,.result-values {display:flex;align-items:baseline;gap:6px 13px;flex-wrap:wrap}
+.result-key span,.session-report .recap-month-name {font:600 11px var(--suite-font-sans);color:var(--soft)}
+.result-key>div:first-child span:before,.result-values strong:before {content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--blue)}
+.result-key>div:first-child span:nth-child(2):before,.result-values .recap-max-weight strong:before {background:var(--gold)}
+.result-key>div:first-child span:last-child:before,.result-values .recap-volume-metric strong:before {background:var(--purple)}
+.result-row {padding:10px 0;border-top:1px solid #27363e}
+.result-row:last-child {padding-bottom:0}
+.result-row h3 {font-size:16px;font-weight:650;line-height:1.22;letter-spacing:-.025em;margin:0 0 6px;overflow-wrap:anywhere}
+.result-set {font-size:17px;line-height:1.4;overflow-wrap:anywhere}
+.result-set b {color:#91e9df;font-weight:650}
+.result-set span {color:#728994;margin:0 3px}
+.result-set strong {letter-spacing:.06em}
+.result-values {margin-top:7px}
+.result-values .recap-trend-metrics {display:contents}
+.result-values .recap-1rm-key {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.result-values strong {font:600 13px var(--suite-font-sans);color:#d5e2e9}
+.result-values small {color:var(--soft);font-size:10px}
+.session-report .recap-1rm {flex:none;height:34px}
+.session-report .recap-volume {height:23px;min-height:23px;margin:2px 0 0;border:0}
+.session-report .recap-month-value {font-size:10px}
+.session-report .recap-month-track {margin:0 3px}
+@container (max-width:460px) {
+  .result-key,.result-row {gap:9px}
+  .result-key>div:first-child,.result-values {gap:4px 8px}
+  .result-row h3 {font-size:14px}
+  .result-set {font-size:15px}
+  .result-values strong {font-size:12px}
+  .session-report dt {font-size:10px}
+  .result-key span,.session-report .recap-month-name {font-size:10px}
+  .session-report .recap-month-name small {display:none}
+  .result-key>div:first-child span:before,.result-values strong:before {width:5px;height:5px;margin-right:3px}
+}

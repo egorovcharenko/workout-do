@@ -140,7 +140,14 @@ export default function HomeApp() {
   const rootRef = useRef(null);
 
   useEffect(() => {
+    const navigate = () => {
+      state.progressPage = location.hash === "#progress";
+      render();
+      window.scrollTo(0, 0);
+    };
+    state.progressPage = location.hash === "#progress";
     initHomeApp();
+    window.addEventListener("hashchange", navigate);
     const trapPlanFocus = (event) => {
       if (!state.planEditorOpen || event.key !== 'Tab') return;
       const controls = [...document.querySelectorAll('.home-modal button, .home-modal textarea')];
@@ -166,6 +173,7 @@ export default function HomeApp() {
     return () => {
       document.removeEventListener('keydown', trapPlanFocus);
       document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener("hashchange", navigate);
       clearInterval(dayTimer);
     };
   }, []);
