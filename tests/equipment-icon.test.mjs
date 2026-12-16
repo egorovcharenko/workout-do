@@ -1,25 +1,31 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { findExerciseConfig } from '../lib/legacy/shared.js';
+import test from "node:test";
+import assert from "node:assert/strict";
+import { equipmentKind, setupFor } from "../lib/home-gym.js";
+import { exerciseLibrary, programWorkouts } from "../lib/program-builder.js";
+import { cableMode } from "../lib/legacy/cable-stack.js";
 
-// EquipmentIcon.jsx is JSX; evaluate just its pure resolver.
-const source = readFileSync(new URL('../components/session/EquipmentIcon.jsx', import.meta.url), 'utf8');
-const body = source.slice(source.indexOf('function equipmentKind'), source.indexOf('function EquipmentIcon'));
-const equipmentKind = new Function('findExerciseConfig', `${body}; return equipmentKind;`)(findExerciseConfig);
-
-test('Gym Monster for cable lifts, rack for barbell lifts, nothing for the rest', () => {
-  const kind = (name, extra = {}) => equipmentKind({ name, ...extra });
-  assert.equal(kind('Barbell Back Squat'), 'barbell');
-  assert.equal(kind('Barbell Bench Press · Heavy'), 'barbell');
-  assert.equal(kind('Standing Overhead Press'), 'barbell');
-  assert.equal(kind('Lat Pulldown'), 'barbell');
-  assert.equal(kind('Neutral-Grip Lat Pulldown'), 'barbell');
-  assert.equal(kind('Low Row'), 'cable');
-  assert.equal(kind('Single-Arm Cable Rear Delt Fly'), 'cable');
-  assert.equal(kind('Dumbbell Hammer Curls'), null);
-  assert.equal(kind('Pull-Ups'), null);
-  assert.equal(kind('Decline Abs Crunches'), null);
-  assert.equal(kind('Mystery Lift', { equipment: 'cable' }), 'cable');
+test("home stations remain distinct from weight controls", () => {
+  const kind = name => equipmentKind({ name });
+  for (const name of ["Barbell Back Squat", "Standing Overhead Press", "Dips", "Pull-Ups"]) assert.equal(kind(name), "barbell");
+  for (const name of ["Lat Pulldown", "Neutral-Grip Lat Pulldown", "Low Row", "Dumbbell Hammer Curls", "Incline DB Curls", "Bench-Supported Dumbbell Wrist Curls"]) assert.equal(kind(name), "cable");
+  assert.equal(kind("Dragon Fly Progression"), "bench");
+  assert.equal(kind("Decline Abs Crunches"), "decline");
   assert.equal(equipmentKind(null), null);
+  assert.equal(equipmentKind({ name: "Mystery Lift", equipment: "cable" }), "cable");
+});
+
+test("saved Speediance lifts retain sets and order without borrowing barbell loads", () => {
+  for (const [id, name] of [["strength-b", "Cable Romanian Deadlift"], ["strength-accessories-2", "Cable Shrugs"]]) {
+    assert.equal(exerciseLibrary().get(name).equipment, "cable");
+    const names = [name, "Bench-Supported Cable Wrist Curls", "Dragon Fly Progression", "Decline Abs Crunches"];
+    const exercises = names.map(name => ({ name, sets: Array(4).fill([6,10]), rest: 90, warmups: [] }));
+    const workout = programWorkouts({ program_builder: { version: 2, workouts: { [id]: { exercises } } } }).find(w => w.id === id);
+    assert.deepEqual(workout.exercises.map(ex => ex.name), names);
+    const lift = workout.exercises[0];
+    assert.equal(lift.equipment, "cable");
+    assert.deepEqual(lift.defaultWork, [null,null,null,null]);
+    assert.equal(lift.loadProgression.groups.length, 4);
+    assert.equal(cableMode(name), "barbell");
+    assert.equal(setupFor(lift), "Floor · long bar");
+  }
 });
