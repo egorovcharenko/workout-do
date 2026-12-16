@@ -84,6 +84,9 @@ function RepPad({ exercise, set, log, active }) {
   const [picked, setPicked] = useState(null);
   const selected = picked ?? initial;
   const pad = useRef(null);
+  // Keep nearby counts stationary as the highlight moves between them.
+  const first = repOptions(set)[0];
+  const center = Math.max(selected - 2, Math.min(first + 2, selected + 2));
   const move = useCallback(delta => setPicked(value => Math.min(999, Math.max(1, (value ?? initial) + delta))), [initial]);
 
   useEffect(() => {
@@ -94,7 +97,7 @@ function RepPad({ exercise, set, log, active }) {
           (event.target !== document.body && !pad.current?.contains(event.target)) ||
           document.querySelector('[role="dialog"], [role="menu"], :popover-open')) return;
       if (event.key === "Enter") {
-        if (picked === null) return;
+        if (picked === null || event.isComposing) return;
         event.preventDefault();
         if (!event.repeat) log(selected);
         return;
@@ -110,7 +113,7 @@ function RepPad({ exercise, set, log, active }) {
     <small aria-live="polite">{picked === null ? "Log reps" : "Enter logs"} · {recapLoadLabel(exercise, set)} × {selected}</small>
     <div className="gym-row">
       <button aria-label="Lower rep counts" disabled={selected === 1} onClick={() => move(-1)}>‹</button>
-      {repOptions(set, selected).map(n =>
+      {repOptions(set, center).map(n =>
         <button key={n} aria-label={"Log " + n + " reps"} aria-pressed={n === selected}
           className={n === selected ? "primary" : ""} onClick={() => log(n)}>{n}</button>)}
       <button aria-label="Higher rep counts" disabled={selected === 999} onClick={() => move(1)}>›</button>
@@ -154,7 +157,12 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
     if (scroll.current) scroll.current.scrollTop = 0;
   }, [index, i, panel]);
 
-  return <div className="gym-session" ref={scroll} data-panel={panel}>
+  return <div className="gym-session" ref={scroll} data-panel={panel}
+    onClickCapture={event => {
+      // Release pointer focus so Enter cannot repeat a weight change or skip.
+      const button = event.target.closest(".gym-main button");
+      if (event.detail && button && button === document.activeElement) button.blur();
+    }}>
     {TEST_MODE && <div className="gym-test">Test session · not saved</div>}
     {header}
     <nav className="gym-tabs" aria-label="Workout views">

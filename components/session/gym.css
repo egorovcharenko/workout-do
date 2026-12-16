@@ -44,7 +44,7 @@
 .gym-main p { font-size: 15px; color: var(--sub); margin: 10px 0; }
 .gym-main .gym-plates { color: var(--ice); font-weight: 600; }
 .gym-tabs { display: none; }
-.gym-main button:not(.gym-equipment *), .gym-tabs button {
+.gym-main button:where(:not(.gym-equipment *)), .gym-tabs button {
   border: 1px solid var(--line); background: #151f26; color: #f4f8fa;
   min-height: 46px; font-size: 15px; font-weight: 600; border-radius: 12px; padding: 6px 10px; cursor: pointer;
 }
@@ -131,6 +131,7 @@
   .gym-last { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .gym-last .rir-selector { flex-shrink: 0; }
   .gym-last > div:first-child { min-width: 0; }
+  .gym-prescription:has(.gym-setup:not(:empty)) .gym-load { font-size: clamp(27px, calc(10cqi - 21px), 56px); }
   .gym-prescription .gym-target p { font-size: clamp(15px, 2.6cqi, 18px); }
   .gym-main .gym-rest .gym-row button { padding-inline: 4px; font-size: 14px; }
 }
