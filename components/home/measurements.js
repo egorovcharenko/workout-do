@@ -31,6 +31,7 @@ function _renderMeasurementForm() {
       <input type="date" id="meas-date" value="${today}" style="font-size:13px;padding:6px 8px;border:1px solid #293445;border-radius:6px;font-family:monospace">
     </label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">${inputs}</div>
+    <div id="measurement-error" role="status" style="color:#ffc4b7"></div>
     <button onclick="submitMeasurement()" style="width:100%;background:#78e6dc;color:#082321;border:none;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Save measurement</button>
   </div>`;
 }
@@ -47,6 +48,9 @@ async function reloadMeasurements() {
 }
 
 async function submitMeasurement() {
+  const error = document.getElementById('measurement-error');
+  if (!error) return;
+  error.textContent = '';
   const dateEl = document.getElementById('meas-date');
   const date = dateEl?.value || localDate();
   // Anchor the entry to the chosen date at the current local time-of-day,
@@ -64,7 +68,7 @@ async function submitMeasurement() {
     }
   }
   if (!any) {
-    alert('Enter at least one measurement.');
+    error.textContent = 'Enter at least one measurement.';
     return;
   }
   try {
@@ -73,17 +77,19 @@ async function submitMeasurement() {
     state.showMeasForm = false;
     await reloadMeasurements();
   } catch (e) {
-    alert('Save failed: ' + e.message);
+    error.textContent = 'Save failed. ' + e.message;
   }
 }
 
-async function deleteMeasurement(id) {
-  if (!confirm('Delete this measurement?')) return;
+async function deleteMeasurement(id, button) {
+  const error = button.parentElement.querySelector('[role=status]');
+  button.disabled = true;
   try {
     await api.deleteMeasurement(id);
     await reloadMeasurements();
   } catch (e) {
-    alert('Delete failed: ' + e.message);
+    error.textContent = 'Delete failed. ' + e.message;
+    button.disabled = false;
   }
 }
 

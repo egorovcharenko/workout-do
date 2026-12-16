@@ -7,7 +7,7 @@ import { effectiveExerciseWeight } from "@/lib/legacy/cable-stack";
 // The exercise-id map moved to lib/legacy/strength-level-sync.js so the home
 // screen's batch history sync (and node tests) can share it without pulling
 // in React. Re-exported below to keep this module's public surface intact.
-import { SL_EXERCISE_MAP } from "@/lib/legacy/strength-level-sync";
+import { SL_EXERCISE_MAP, showSyncResult } from "@/lib/legacy/strength-level-sync";
 import { baseExerciseName } from "@/lib/exercise-aliases";
 
 // ─── file: workout-session-strengthlevel.js ───
@@ -100,20 +100,20 @@ function buildStrengthLevelBookmarklet(payload) {
     exercises: payload.exercises,
     bodyweightKg: payload.bodyweightKg,
   });
-  const runner = function (W) {
+  const runner = function (notify, W) {
     return (async () => {
       try {
         const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "UTC";
         const off = new Date().getTimezoneOffset();
         const who = await fetch("/api/user", { headers: { Accept: "application/json" } });
-        if (who.status !== 200) { alert("Not logged into Strength Level. Log in at my.strengthlevel.com, then run this again."); return; }
+        if (who.status !== 200) { notify("Not logged into Strength Level. Log in at my.strengthlevel.com, then run this again."); return; }
         const uid = (await who.json()).data.id;
         const cr = await fetch("/api/workouts", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({ user_id: uid, name: W.name, date: W.date, start_at: null, finish_at: null, timezone: tz, timezone_offset_mins: off }),
         });
-        if (!cr.ok) { alert("Create failed (HTTP " + cr.status + ")."); return; }
+        if (!cr.ok) { notify("Create failed (HTTP " + cr.status + ")."); return; }
         const crd = (await cr.json()).data;
         const id = crd.id;
         const g = await fetch("/api/workouts/" + id + "?user_id=" + uid + "&workout.fields=etag", { headers: { Accept: "application/json" } });
@@ -128,7 +128,7 @@ function buildStrengthLevelBookmarklet(payload) {
         const headers = { "Content-Type": "application/json", Accept: "application/json" };
         if (etag) headers["If-Match"] = etag;
         const pu = await fetch("/api/workouts/" + id, { method: "PUT", headers: headers, body: JSON.stringify(doc) });
-        if (!pu.ok) { alert("Populate failed (HTTP " + pu.status + "). Empty workout " + id + " was created — delete it if needed."); return; }
+        if (!pu.ok) { notify("Populate failed (HTTP " + pu.status + "). Empty workout " + id + " was created — delete it if needed."); return; }
         // Stamp bodyweight for this date if the log has no entry for it yet
         // (never overwrite a manually-logged weigh-in).
         let bwNote = "";
@@ -144,11 +144,11 @@ function buildStrengthLevelBookmarklet(payload) {
             }
           } catch (e) { bwNote = "\n(Bodyweight step errored.)"; }
         }
-        alert("✅ Uploaded \"" + W.name + "\" (" + W.exercises.length + " exercises) to Strength Level." + bwNote + "\nRefresh your workouts page to see it.");
-      } catch (e) { alert("Sync error: " + (e && e.message ? e.message : e)); }
+        notify("✅ Uploaded \"" + W.name + "\" (" + W.exercises.length + " exercises) to Strength Level." + bwNote + "\nRefresh your workouts page to see it.");
+      } catch (e) { notify("Sync error: " + (e && e.message ? e.message : e)); }
     })();
   };
-  return "javascript:(" + runner.toString() + ")(" + embedded + ");void 0;";
+  return "javascript:(" + runner.toString() + ")(" + showSyncResult.toString() + "," + embedded + ");void 0;";
 }
 
 function StrengthLevelUpload({ exercises, workoutName, sessionDate }) {

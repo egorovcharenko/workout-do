@@ -4,6 +4,7 @@
 // and see each workout's length and the weekly sets per muscle it adds up to.
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { auth } from "@/lib/firebase/client";
 import { api } from "@/lib/db/api";
 import { MAIN_WORKOUTS, estimateTemplateWorkoutDuration, workoutDisplayName } from "@/lib/legacy/shared";
 import {
@@ -247,10 +248,22 @@ export default function BuilderApp() {
       window.USER_SETTINGS = settings;
       const d = initialDraft(settings);
       const savedAliases = parseProgramBuilder(settings)?.aliases || {};
+      const baseline = JSON.stringify(toSaved(d, savedAliases));
+      setSavedJson(baseline);
+      try {
+        const cached = JSON.parse(sessionStorage.getItem("workout-builder:" + auth().currentUser.uid));
+        if (cached?.baseline === baseline && cached.draft && cached.aliases) {
+          registerExerciseAliases(cached.aliases);
+          setAliases(cached.aliases);
+          setDraft(cached.draft);
+          setStatus("Unsaved edits restored for this tab.");
+          return;
+        }
+      } catch { /* Tab storage may be unavailable. */ }
       registerExerciseAliases(savedAliases);
       setAliases(savedAliases);
       setDraft(d);
-      setSavedJson(JSON.stringify(toSaved(d, savedAliases)));
+
     }).catch(() => setStatus("Could not load your workouts. Reload to try again."));
   }, []);
 
@@ -260,11 +273,13 @@ export default function BuilderApp() {
   const dirty = draft && JSON.stringify(toSaved(draft, aliases)) !== savedJson;
 
   useEffect(() => {
-    if (!dirty) return undefined;
-    const warn = e => { e.preventDefault(); e.returnValue = ""; };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+    if (!draft || !savedJson || !auth().currentUser) return;
+    const key = "workout-builder:" + auth().currentUser.uid;
+    try {
+      if (dirty) sessionStorage.setItem(key, JSON.stringify({ baseline: savedJson, draft, aliases }));
+      else sessionStorage.removeItem(key);
+    } catch { /* The unsaved changes indicator remains visible. */ }
+  }, [dirty, draft, savedJson, aliases]);
 
   const update = (id, fn) => setDraft(d => ({ ...d, [id]: { ...d[id], exercises: normalizeSupersets(fn(d[id].exercises)) } }));
 
