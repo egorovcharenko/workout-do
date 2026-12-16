@@ -33,7 +33,7 @@ function WorkoutCompleteScreen({ workoutName, elapsedSec, exercises, sessionDate
   return (
     <main className="workout-recap-screen">
       <div className="workout-recap-container">
-        <article className="session-report" aria-label="Workout recap">
+        <article className="session-report completed-report" style={{ "--rows": Math.max(1, recap.exercises.length) }} aria-label="Workout recap">
           <header>
             <div className="report-label">{testMode ? "Test workout · not saved" : "Workout complete"}
               <time dateTime={sessionDate}>{recapDate(sessionDate)}</time>
@@ -47,7 +47,7 @@ function WorkoutCompleteScreen({ workoutName, elapsedSec, exercises, sessionDate
             </dl>
           </header>
           {timeDomain && <div className="result-key">
-            <div><span>Est. 1RM</span><span>Max weight</span><span>Volume</span></div>
+            <div><span>Exercise &amp; sets</span><span>Est. 1RM</span><span>Max weight</span><span>Volume</span></div>
             <div dangerouslySetInnerHTML={{ __html: renderRecapTimeHeader(timeDomain) }}/>
           </div>}
           <ol>
@@ -55,11 +55,11 @@ function WorkoutCompleteScreen({ workoutName, elapsedSec, exercises, sessionDate
               <li key={index} className="result-row">
                 <div className="workout-recap-details">
                   <h3>{name}</h3>
-                  {groups.length ? groups.map((group, i) => (
+                  <div className="logged-groups">{groups.length ? groups.map((group, i) => (
                     <div key={i} className="result-set"><b>{group.load}</b> <span>×</span> <strong>{group.reps.join("·")}</strong></div>
-                  )) : <small>{warmupSets} warm-up {warmupSets === 1 ? "set" : "sets"} only</small>}
-                  <div className="result-values" dangerouslySetInnerHTML={{ __html: renderRecapTrendMetrics(trends[name]) + renderVolumeMetric(volumes[name]) }}/>
+                  )) : <small>{warmupSets} warm-up {warmupSets === 1 ? "set" : "sets"} only</small>}</div>
                 </div>
+                <div className="result-values" dangerouslySetInnerHTML={{ __html: renderRecapTrendMetrics(trends[name]) + renderVolumeMetric(volumes[name]) }}/>
                 <div className="workout-recap-trend" dangerouslySetInnerHTML={{ __html: renderRecap1rm(trends[name], timeDomain) + renderRecapMonthlyChanges(trends[name], timeDomain) + renderVolumeSparkline(volumes[name], timeDomain) }}/>
               </li>
             ))}
@@ -69,14 +69,14 @@ function WorkoutCompleteScreen({ workoutName, elapsedSec, exercises, sessionDate
 
         <div className="workout-recap-actions">
           <button type="button" onClick={onReview} disabled={finishing}>Review sets</button>
+          {typeof window !== "undefined" && window.StrengthLevelUpload && !window.SESSION_DELOAD && (
+            <StrengthLevelUpload exercises={exercises} workoutName={workoutName} sessionDate={sessionDate} />
+          )}
           <button type="button" className="workout-recap-finish" onClick={handleFinish} disabled={finishing} aria-busy={finishing}>
             {finishing ? "Saving & exiting…" : "Finish & exit"}
           </button>
         </div>
         {finishError && <p role="alert" className="workout-recap-error">Couldn’t finish. Try again.</p>}
-        {typeof window !== "undefined" && window.StrengthLevelUpload && !window.SESSION_DELOAD && (
-          <StrengthLevelUpload exercises={exercises} workoutName={workoutName} sessionDate={sessionDate} />
-        )}
       </div>
     </main>
   );

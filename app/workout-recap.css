@@ -236,3 +236,99 @@
   .session-report .recap-month-name small {display:none}
   .result-key>div:first-child span:before,.result-values strong:before {width:5px;height:5px;margin-right:3px}
 }
+
+/* Finished session: reserve room for the actions, share the rest across lifts. */
+.workout-recap-screen {height:100dvh;padding:8px}
+.workout-recap-container {max-width:1100px}
+.workout-recap-actions {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:8px;gap:8px}
+.workout-recap-actions button {min-height:44px;padding:6px}
+.completed-report {
+  padding:0 clamp(10px,1.7vw,22px);border-radius:16px;
+  background:linear-gradient(120deg,#13252b,transparent 45%) #10191f;
+  --row:clamp(54px,calc((100dvh - 180px) / var(--rows)),104px);
+}
+.completed-report header {display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 12px;padding:12px 0}
+.completed-report .report-label {justify-content:flex-start;gap:10px;font-size:10px}
+.completed-report time {font-size:11px;font-weight:500}
+.completed-report h2 {margin:0;font-size:clamp(21px,3cqw,30px);font-weight:730}
+.completed-report dl {grid-column:2;grid-row:1/3;background:none;margin:0;padding:0;grid-template-columns:repeat(4,auto)}
+.completed-report dl div {padding:0 clamp(10px,2cqw,24px);gap:2px}
+.completed-report dl div:last-child {padding-right:0}
+.completed-report dt {font-size:11px;line-height:1.2}
+.completed-report dd {font-size:20px;line-height:1.1}
+.completed-report :is(.result-key,.result-row) {
+  display:grid;grid-template-columns:minmax(0,1fr) 8% 9% 12% 30%;gap:0 10px;
+}
+.completed-report .result-key {border-top:1px solid #2a4148;padding:5px 0;line-height:14px}
+.completed-report .result-key>div:first-child,.completed-report .result-values,.completed-report .recap-1rm-label {display:contents}
+.completed-report .result-key span:first-child:not(.recap-month-name) {text-align:left}
+.completed-report .result-key span:before,.completed-report .result-values strong:before {display:none}
+.completed-report .result-key>div:first-child span:nth-child(2),.completed-report .result-values strong {color:var(--blue)}
+.completed-report .result-key>div:first-child span:nth-child(3),.completed-report .recap-max-weight strong {color:var(--gold)}
+.completed-report .result-key>div:first-child span:last-child,.completed-report .recap-volume-metric strong {color:#d7a6ff}
+.completed-report .result-row {min-height:var(--row);padding:3px 0}
+.completed-report h3 {font-size:clamp(14px,1.65cqw,17px);margin:0 0 4px}
+.logged-groups {display:flex;flex-wrap:wrap;gap:2px 12px}
+.completed-report .result-set {font-size:clamp(13px,1.55cqw,16px);line-height:1.25}
+.completed-report .result-set span {margin:0}
+.completed-report .result-values strong {text-align:center;grid-column:2;font-size:15px}
+.completed-report .recap-max-weight strong {grid-column:3}
+.completed-report .recap-volume-metric strong {grid-column:4}
+.completed-report .result-values small {display:block;line-height:1.1}
+.completed-report .workout-recap-trend {grid-column:5;grid-row:1;min-width:0;gap:1px}
+.completed-report .recap-1rm {min-height:0;height:calc((var(--row) - 25px)*.62)}
+.completed-report .recap-volume {flex:none;min-height:0;height:calc((var(--row) - 25px)*.38);margin:0}
+.completed-report .recap-month-summary {margin:0}
+.completed-report .recap-month-cell {position:relative}
+.completed-report .recap-month-value {line-height:15px}
+.completed-report .recap-month-track {position:absolute;inset:0;height:100%;margin:0}
+.completed-report .recap-month-track:before {display:none}
+.completed-report .recap-month-track i {opacity:.26;bottom:0;left:4%;right:4%;border-radius:3px}
+.completed-report .recap-month-cell.loss i {top:0}
+.completed-report .recap-month-name small {display:none}
+@container (max-width:760px) {
+  .completed-report :is(.result-key,.result-row) {grid-template-columns:minmax(0,1fr) 35%;column-gap:8px}
+  .completed-report .result-key>div:first-child,.completed-report .result-values {display:flex;gap:2px 10px}
+  .completed-report .result-key>div:first-child span:first-child {display:none}
+  .completed-report .workout-recap-trend {grid-column:2;grid-row:1/3}
+  .completed-report .workout-recap-details {align-self:end}
+  .completed-report .result-values {align-self:start;margin-top:3px;line-height:14px}
+  .completed-report .result-values strong {font-size:12px}
+  .completed-report .result-values small {display:inline;font-size:9px}
+  .completed-report .result-values:empty {display:none}
+}
+@container (max-width:560px) {
+  .completed-report header {grid-template-columns:1fr;gap:4px;padding:7px 0}
+  .completed-report .report-label {justify-content:space-between}
+  .completed-report dl {grid-column:1;grid-row:auto;margin-top:3px}
+  .completed-report dl div {padding:0;gap:0}
+  .completed-report dd {font-size:16px}
+  .completed-report dt {font-size:10px}
+  .completed-report h3 {font-size:13px;margin-bottom:2px}
+  .completed-report .result-values small {display:none}
+  .completed-report .result-values strong,.completed-report .result-key span {font-size:10px}
+  .completed-report .recap-month-value {font-size:9px}
+  .completed-report .result-set {font-size:12px}
+  .logged-groups {column-gap:6px}
+}
+@media(max-width:620px) {
+  .completed-report {--row:clamp(50px,calc((100dvh - 215px) / var(--rows)),90px)}
+  .workout-recap-actions button {font-size:12px!important;padding:4px!important}
+}
+@media(max-height:680px) {
+  .completed-report {--row:clamp(40px,calc((100dvh - 180px) / var(--rows)),66px)}
+  .completed-report header {padding:4px 0}
+  .completed-report .result-row {padding:1px 0}
+  .completed-report .result-key {padding:2px 0}
+  .completed-report .result-values {margin-top:0;line-height:11px}
+  .completed-report h3 {font-size:12px;line-height:1.1;margin-bottom:1px}
+  .completed-report .result-set {font-size:11px}
+}
+@media(max-height:620px) {
+  .completed-report .recap-1rm {height:13px}
+  .completed-report .recap-volume {height:9px}
+  .completed-report .recap-month-value {line-height:11px}
+  .completed-report .result-row {min-height:38px}
+  .completed-report .result-values {display:none}
+  .completed-report .workout-recap-details {align-self:center}
+}

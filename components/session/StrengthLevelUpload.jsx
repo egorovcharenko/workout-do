@@ -174,12 +174,12 @@ function StrengthLevelUpload({ exercises, workoutName, sessionDate }) {
       <button
         onClick={() => { setOpen(true); copy(); }}
         style={{
-          width: "100%", minHeight: 44, marginTop: 10, background: "transparent",
+          width: "100%", minHeight: 44, background: "transparent",
           border: "1px solid #34445A", color: T.muted,
           fontFamily: "inherit", fontSize: 13, fontWeight: 650,
           padding: "10px 14px", borderRadius: 12, cursor: "pointer",
         }}>
-        ⬆ Upload to Strength Level
+        ↑ Strength Level
       </button>
 
       {open && createPortal(
