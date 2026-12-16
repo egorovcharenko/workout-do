@@ -377,3 +377,25 @@
   opacity: .3;
   cursor: default;
 }
+
+/* The equipment panel can be narrow even on a wide desktop. */
+@container (max-width: 365px) {
+  .selector.compact { margin-top: 0; }
+  .compact .machine {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 6px;
+    padding: 6px;
+    min-height: 80px;
+  }
+  .compact .towers { height: 64px; gap: 4px; }
+  .compact .tower { width: 30px; }
+  .compact .valueRow { grid-template-columns: 40px minmax(0,1fr) 40px; gap: 4px; }
+  .compact .adjustButton { width: 40px; }
+  .compact .number { font-size: 24px; }
+  .compact .formula { margin-top: 3px; }
+  .compact .stepRow { gap: 4px; margin-top: 5px; }
+}
+@container (max-width: 275px) {
+  .compact .machine { grid-template-columns: minmax(0,1fr); }
+  .compact .towers { display: none; }
+}

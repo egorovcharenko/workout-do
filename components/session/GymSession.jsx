@@ -62,28 +62,35 @@ function BarPreview({ plan: { target, shared }, open }) {
 
 function Recovery({ rest, add, toggle, skip }) {
   const { left, total, paused } = rest;
-  return <section className="gym-rest">
-    <div className="gym-ring" style={{ "--arc": (left / Math.max(total, 1)) * 360 + "deg" }}>
-      <div>
-        <small role="status">{!left ? "Ready" : paused ? "Paused" : "Rest"}</small>
-        <strong role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</strong>
-      </div>
+  const fill = 1 - Math.min(1, Math.max(0, left / Math.max(total, 1)));
+  return <section className="gym-rest" style={{ "--fill": fill * 100 + "%" }}>
+    <div className="gym-clock">
+      <small role="status">{!left ? "Ready" : paused ? "Paused" : "Rest"}</small>
+      <strong role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</strong>
     </div>
     <div className="gym-row">
       <button disabled={!left} onClick={() => add(-15)}>−15s</button>
       <button disabled={!left} onClick={toggle}>{paused ? "Resume" : "Pause"}</button>
       <button onClick={() => add(15)}>+15s</button>
-      <button className="primary" onClick={skip}>{left ? "Skip rest" : "Next set"}</button>
+      <button className="primary" onClick={skip}>
+        {left ? "Skip rest" : "Next set"} <kbd className="gym-shortcut">Enter</kbd>
+      </button>
     </div>
-    <p className="gym-key">Space pauses or resumes · Enter ends rest</p>
   </section>;
 }
 
-function RepPad({ set, log }) {
+function RepPad({ exercise, set, log }) {
   const [more, setMore] = useState(false);
   const suggested = set.repGuidance?.suggested;
   return <section className="gym-pad">
-    <small>Log reps</small>
+    <div className="gym-log-label">
+      <small>Log reps</small>
+      <span className="gym-shortcut">
+        {suggested != null
+          ? <><kbd>Enter</kbd> logs <strong>{recapLoadLabel(exercise, set)} × {suggested}</strong></>
+          : "Choose reps · Enter off"}
+      </span>
+    </div>
     <div className="gym-row">
       {repOptions(set).map(n => <button key={n} aria-label={"Log " + n + " reps"}
         className={n === suggested ? "primary" : ""} onClick={() => log(n)}>{n}</button>)}
@@ -96,7 +103,6 @@ function RepPad({ set, log }) {
       <input name="reps" type="number" min="1" max="999" required inputMode="numeric" aria-label="Reps" placeholder="Reps" />
       <button className="primary">Log set</button>
     </form>}
-    <p className="gym-key">{suggested != null ? "Enter logs " + suggested + " reps" : "Number keys log visible counts from 1 to 9"}</p>
   </section>;
 }
 
@@ -139,7 +145,7 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
     const shortcut = event => {
       if (event.repeat || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
           event.target !== document.body || panel !== "lift" || !set || finished ||
-          document.querySelector('[role="dialog"], [role="menu"], .gym-session details[open]')) return;
+          document.querySelector('[role="dialog"], [role="menu"], .gym-session .gym-tools[open], .gym-session :popover-open')) return;
       if (/^[1-9]$/.test(event.key) && !recovering && repOptions(set).includes(Number(event.key))) {
         log(Number(event.key));
       } else if (event.key === "Enter") {
@@ -154,7 +160,14 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
     return () => window.removeEventListener("keydown", shortcut);
   });
 
-  return <div className="gym-session" ref={scroll} data-panel={panel}>
+  return <div className="gym-session" ref={scroll} data-panel={panel}
+    onClickCapture={event => {
+      // A pointer tap on a weight or RIR button must not make Enter repeat that tap.
+      // Keep normal focus and activation when navigating buttons with the keyboard.
+      if (event.detail && event.target.closest(".gym-main button") === document.activeElement) {
+        document.activeElement.blur();
+      }
+    }}>
     {TEST_MODE && <div className="gym-test">Test session · not saved</div>}
     {header}
     <nav className="gym-tabs" aria-label="Workout views">
@@ -181,20 +194,23 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
         {finished && <button className="primary" onClick={recap}>View workout recap</button>}
         {recovering && <Recovery {...{ rest, add, toggle, skip }} />}
         {last && <section className="gym-last">
-          <div role="status">✓ {last.exercise.name} · {recapLoadLabel(last.exercise, last.set)} × {last.set.reps}
+          <div role="status">
+            <span>✓ {last.exercise.name === exercise.name ? "Last set" : last.exercise.name} · <strong>{recapLoadLabel(last.exercise, last.set)} × {last.set.reps}</strong></span>
             <button onClick={() => edit(last.eIdx, last.sIdx)}>Edit</button>
           </div>
           {last.set.kind !== "warmup" && <RirSelector value={last.set.rir} context="Last set"
             onPick={value => actions.onPickRir(last.eIdx, last.sIdx, value)} />}
         </section>}
         <section className="gym-focus" key={index + ":" + i}>
-          <small>{recovering && "Next · "}{exercise.superset && "Superset " + exercise.superset + " · "}
-            {exercise.skipped ? "Skipped" : !set ? "Complete" :
-              (set.kind === "warmup" ? "Warm-up " : "Set ") + (phase.indexOf(set) + 1) + " of " + phase.length}</small>
+          <div className="gym-phase">
+            <small>{recovering && "Next · "}{exercise.superset && "Superset " + exercise.superset + " · "}
+              {exercise.skipped ? "Skipped" : !set ? "Complete" :
+                (set.kind === "warmup" ? "Warm-up " : "Set ") + (phase.indexOf(set) + 1) + " of " + phase.length}</small>
+            <div className="gym-track" aria-hidden="true">{sets.map((s, j) =>
+              <i key={j} className={s.active ? "now" : s.completed ? "done" : ""} />)}</div>
+            <EquipmentIcon exercise={exercise} size={18} style={{ maxWidth: "100%" }} />
+          </div>
           <h1>{exercise.name}</h1>
-          <EquipmentIcon exercise={exercise} size={18} style={{ marginTop: 10 }} />
-          <div className="gym-track" aria-hidden="true">{sets.map((s, j) =>
-            <i key={j} className={s.active ? "now" : s.completed ? "done" : ""} />)}</div>
           {set && <>
             <div className="gym-prescription">
               <div className="gym-target">
@@ -204,7 +220,7 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
                 {guide?.rirLabel && <p>Target {guide.rirLabel} RIR</p>}
                 {guide?.previous && <p>Last time · {guide.previous.label}</p>}
               </div>
-              <div className="gym-setup">
+              <div className="gym-setup" data-equipment={exercise.equipment}>
                 {plates && <BarPreview plan={plates} open={() => {
                   if (equipment.current) equipment.current.open = !equipment.current.open;
                 }} />}
@@ -222,7 +238,7 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
               </div>
             </div>
             {!recovering && <>
-              <RepPad set={set} log={log} />
+              <RepPad exercise={exercise} set={set} log={log} />
               {set.kind === "work" && !last && <RirSelector value={set.rir} onPick={v => actions.onPickRir(index, i, v)} />}
             </>}
           </>}
