@@ -24,10 +24,34 @@ import { renderCalendar } from "./calendar";
 import { renderMeasurementsCard } from "./measurementsCard";
 import { render } from "./shell";
 import { recentActivity, latestLift, latestBody } from "./overview";
-import { storedSessionProgress } from "@/lib/legacy/session-status";
-import { nextProgramWorkout } from "@/lib/main-program";
+import { isStoredSessionFinished, storedSessionProgress } from "@/lib/legacy/session-status";
+import { mainProgramSchedule, nextProgramWorkout } from "@/lib/main-program";
 import { renderLatestWorkoutRecap } from "./recap";
 import { programWorkouts } from "@/lib/program-builder";
+
+// The calendar supplies rest dates. Completed sessions determine lift order,
+// so an extra rest day never silently skips a workout.
+function renderSchedule(program, activeWorkout, isOngoing) {
+  const today = localDate();
+  const { workoutId, upcoming } = mainProgramSchedule(window.USER_SETTINGS, today);
+  const completed = (state.history || []).filter(s => s.date === today && isStoredSessionFinished(s))
+    .sort((a, b) => String(b.started_at || '').localeCompare(String(a.started_at || '')))
+    .map(s => program.find(w => programWorkoutNames(w.id).includes(s.workout_name))).find(Boolean);
+  let cursor = program.findIndex(w => w.id === activeWorkout.id);
+  const days = [{ date: today, workoutId }, ...upcoming].map((day, i) => {
+    const done = i === 0 && !isOngoing && completed;
+    const training = day.workoutId || (i === 0 && isOngoing);
+    const workout = done || (training ? program[cursor++ % program.length] : null);
+    const label = workout ? workoutDisplayName(workout.name).replace(/ Focus$/i, '') : 'Rest';
+    const date = new Date(day.date + 'T12:00:00');
+    const weekday = date.toLocaleDateString('en-US', { weekday: 'short' });
+    return `<li${i === 0 ? ' aria-current="date"' : ''} class="${workout ? '' : 'schedule-rest'}">
+      <time datetime="${day.date}">${i === 0 ? 'Today' : weekday + ' ' + date.getDate()}</time>
+      <strong>${done ? '<span aria-label="Completed">✓</span> ' : ''}${escapeHtml(label)}</strong>
+    </li>`;
+  });
+  return `<ol class="home-schedule" aria-label="Training schedule">${days.join('')}</ol>`;
+}
 
 function renderWorkoutMuscleMap(w) {
   const muscles = {};
@@ -476,6 +500,7 @@ function renderHome() {
     w.id === activeWorkout.id ? (isOngoing ? 'In progress' : 'Up next') : '')).join('');
   return `<main class="home-page" style="${homeTokens()}">
     <header class="home-header"><h1>Today</h1><div class="home-date">${getSessionDateStr()}</div></header>
+    ${state.loadError ? "" : renderSchedule(program, activeWorkout, isOngoing)}
     ${state.loadError ? '<p role="alert" class="home-note">Your workout data could not be loaded. Reload to try again.</p>' : ''}
     <div class="training-board">
     ${hero}

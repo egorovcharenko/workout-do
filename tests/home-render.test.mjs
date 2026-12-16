@@ -10,7 +10,7 @@ import { EXERCISE_MUSCLES } from '../lib/legacy/standards.js';
 import { legacyNamesFor } from '../lib/legacy/exercise-renames.js';
 import * as trainingBlock from '../lib/training-block.js';
 import { mainProgramSchedule, nextProgramWorkout } from '../lib/main-program.js';
-import { storedSessionProgress } from '../lib/legacy/session-status.js';
+import { isStoredSessionFinished, storedSessionProgress } from '../lib/legacy/session-status.js';
 import { renderLatestWorkoutRecap } from '../components/home/recap.js';
 import { programWorkouts } from '../lib/program-builder.js';
 
@@ -18,7 +18,7 @@ function homeHarness(settings = {}, today = '2026-09-18') {
   const state = { loaded: true, history: [], lastSession: {}, measurements: [] };
   const elements = { planEditorText: { value: '' }, planEditorError: { style: {} } };
   const saves = [];
-  const context = vm.createContext({ renderSessionList, equipmentKind, setupFor, ...shared, ...overview, ...trainingBlock, mainProgramSchedule, nextProgramWorkout, programWorkouts, storedSessionProgress, EXERCISE_MUSCLES, legacyNamesFor, state,
+  const context = vm.createContext({ renderSessionList, equipmentKind, setupFor, ...shared, ...overview, ...trainingBlock, mainProgramSchedule, nextProgramWorkout, programWorkouts, isStoredSessionFinished, storedSessionProgress, EXERCISE_MUSCLES, legacyNamesFor, state,
     renderLatestWorkoutRecap: (history, active) => renderLatestWorkoutRecap(history, active, today),
     localDate: () => today,
     trainingBlockStatus: settings => trainingBlock.trainingBlockStatus(settings, today),
@@ -174,4 +174,17 @@ test('history and tools are separate from the training board', () => {
   h.state.page = 'tools';
   assert.match(h.html(), /Upload missing workouts/);
   assert.doesNotMatch(h.html(), /training-board|journal-entry/);
+});
+
+test('schedule keeps rest dates while following completed lifts and allowing optional training', () => {
+  for (const date of ['2026-12-15', '2026-12-16']) {
+    const h = homeHarness({}, date);
+    h.state.history = [{ date: '2026-12-15', workout_name: 'Strength Accessories 1',
+      state_json: { setsMap: { Dips: [{ completed: true }] } } }];
+    const html = h.html();
+    const strip = html.match(/<ol class="home-schedule".*?<\/ol>/s)[0];
+    if (date === '2026-12-15') assert.match(strip, /✓<\/span> Dips/);
+    assert.match(strip, /2026-12-16.*?Rest.*?2026-12-17.*?RDL.*?2026-12-18.*?Shrugs/s);
+    assert.match(html, /Start RDL Focus/);
+  }
 });
