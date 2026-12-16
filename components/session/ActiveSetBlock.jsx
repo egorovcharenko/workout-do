@@ -7,7 +7,6 @@ import { BarbellVisualizer } from "./BarbellVisualizer";
 import { CableWeightPicker } from "./CableWeightPicker";
 import { EquipmentWeightSelector } from "./WeightSelection";
 import { BeltPlateVisualizer } from "./BeltPlateVisualizer";
-import { LoadProgression } from "./LoadProgression";
 import { RirSelector } from "./RirSelector";
 
 // ─── file: workout-session-activeset.js ───
@@ -103,7 +102,7 @@ export function EquipmentControls({ exercise, set, totalWork, onPickWeight, onPi
 }
 
 function ActiveSetBlock(props) {
-  const { exercise, set, onApplyLoadProgression, onLogReps, onPickRir } = props;
+  const { exercise, set, onLogReps, onPickRir } = props;
   const guidance = set.repGuidance;
   const previous = guidance?.previous;
   const range = guidance ? guidance.range : set.targetRepRange || parseRepTargetRange(exercise.repRange, set.kind === "work" ? set.setNumber - 1 : null);
@@ -118,7 +117,6 @@ function ActiveSetBlock(props) {
     }}>
       <EquipmentControls {...props} />
       <div className="rep-entry-dock">
-        <LoadProgression offer={guidance?.loadProgression} onApply={onApplyLoadProgression} />
         {guidance && <div className="rep-guidance">
           <span title={previous ? `${previous.date} · ${previous.workout} · ${previous.label}` : 'No previous logged set'}>
             <i className="rep-last-dot" />Last <strong>{previous ? previous.comparable ? previous.reps : previous.label : '—'}</strong>

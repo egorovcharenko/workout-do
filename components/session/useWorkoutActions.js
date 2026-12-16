@@ -5,12 +5,9 @@ import { saveSwaps, loadSkippedExercises, saveSkippedExercises, saveDeferred, lo
 import { flattenTemplate, applyDeloadPrescription } from "@/lib/legacy/session-utils";
 import { logSetAndTransition } from "@/lib/legacy/set-logging";
 import { platesForExerciseSet } from "@/lib/legacy/bar-stack";
-import { optimizeMigratedSquatBackoffs } from "@/lib/legacy/squat-progression";
 import { loggedAtForSetUpdate } from "@/lib/legacy/duration-estimates";
 import { finishAndExit } from "@/lib/legacy/finish-workout";
 import { abandonAndExit } from "@/lib/legacy/abandon-workout";
-import { withFollowupLoads, followupWeightPatch } from "@/lib/legacy/followup-load";
-import { applySuggestedLoad } from "@/lib/legacy/load-guidance";
 import { toggleSetRir } from "@/lib/legacy/set-rir";
 import {
   buildLibraryExerciseTemplate,
@@ -57,7 +54,6 @@ function useWorkoutActions({
 
   const updateAndSave = (next) => {
     if (abandonInFlightRef.current) return;
-    next = withFollowupLoads(next, workout);
     exercisesRef.current = next;
     setExercises(next);
     queueSave(next, sessionId, startedAt, elapsed);
@@ -67,15 +63,8 @@ function useWorkoutActions({
   const onPickWeight = (eIdx, sIdx, w, base) => {
     startTimer();
     const current = base || exercisesRef.current;
-    updateAndSave(patchSet(eIdx, sIdx, followupWeightPatch(current[eIdx].sets[sIdx], w), current));
-  };
-
-  const onApplyLoadProgression = (eIdx, sIdx) => {
-    const current = exercisesRef.current;
-    const next = applySuggestedLoad(current, eIdx, sIdx);
-    if (next === current) return;
-    startTimer();
-    updateAndSave(next);
+    const patch = current[eIdx].sets[sIdx].weight === w ? {} : { weight: w, manualWeight: true, barPlates: undefined };
+    updateAndSave(patchSet(eIdx, sIdx, patch, current));
   };
 
   const onPickBodyweight = (eIdx, sIdx, w) => {
@@ -154,11 +143,6 @@ function useWorkoutActions({
       patch.barPlates = platesForExerciseSet(current[eIdx].sets, sIdx);
     }
     const next = logSetAndTransition(current, eIdx, sIdx, patch);
-    if (!set.completed) {
-      next[eIdx] = optimizeMigratedSquatBackoffs(next[eIdx], sIdx,
-        patch.barPlates);
-    }
-
     const ex = next[eIdx];
     // The transition owns set selection — read the newly active set back out
     // instead of re-deriving it with different rules.
@@ -487,7 +471,6 @@ function useWorkoutActions({
 
   return {
     onPickWeight,
-    onApplyLoadProgression,
     onPickBodyweight,
     onPickGrip,
     onToggleBand,

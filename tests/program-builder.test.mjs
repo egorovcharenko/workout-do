@@ -21,7 +21,7 @@ test('edits change sets, reps, rest and warm-ups; saved supersets are dropped; r
   assert.equal(squat.sets, 2);
   assert.equal(squat.rest, 150);
   assert.equal(squat.noWarmup, true);
-  assert.deepEqual(squat.loadProgression.groups, [[1]], 'Existing set groups keep their rules');
+  assert.equal(squat.loadProgression, undefined);
   assert.deepEqual(w.exercises.slice(3, 5).map(ex => ex.superset), [undefined, undefined]);
   assert.equal(w.name, 'Strength A', 'Saved session name is unchanged');
   assert.equal(workoutDisplayName('Strength A'), 'Legs');
@@ -189,4 +189,12 @@ test('version 2 saved programs never get code exercises appended back', () => {
     .find(w => w.id === 'strength-accessories-2');
   assert.ok(!v2.exercises.some(e => e.name === 'Decline Abs Crunches'),
     'a version 2 list is the whole truth: a removal stays removed');
+});
+
+test('manual weights survive editing, including zero added load', () => {
+  const entries = workoutEntries(acc1);
+  const dips = entries.find(e => e.name === 'Dips');
+  dips.weights = [0,10,5];
+  const [saved] = applyProgramBuilder([acc1], { workouts: { [acc1.id]: { exercises: entries } } });
+  assert.deepEqual(workoutEntries(saved).find(e => e.name === 'Dips').weights, dips.weights);
 });

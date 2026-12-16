@@ -6,7 +6,6 @@ import { PLATE_COLORS } from "./plateColors";
 import { barPreview, repOptions } from "@/lib/legacy/gym-display";
 import { recapLoadLabel } from "@/lib/legacy/workout-recap";
 import { EquipmentControls } from "./ActiveSetBlock";
-import { LoadProgression } from "./LoadProgression";
 import { RirSelector } from "./RirSelector";
 import { EquipmentIcon } from "./EquipmentIcon";
 import "./gym.css";
@@ -197,26 +196,31 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
           <div className="gym-track" aria-hidden="true">{sets.map((s, j) =>
             <i key={j} className={s.active ? "now" : s.completed ? "done" : ""} />)}</div>
           {set && <>
-            <div className="gym-load"><Load exercise={exercise} set={set} />
-              {(guide?.suggested || guide?.rangeLabel) && <><span> × </span>{guide.suggested ?? guide.rangeLabel}</>}
+            <div className="gym-prescription">
+              <div className="gym-target">
+                <div className="gym-load"><Load exercise={exercise} set={set} />
+                  {(guide?.suggested || guide?.rangeLabel) && <><span> × </span>{guide.suggested ?? guide.rangeLabel}</>}
+                </div>
+                {guide?.rirLabel && <p>Target {guide.rirLabel} RIR</p>}
+                {guide?.previous && <p>Last time · {guide.previous.label}</p>}
+              </div>
+              <div className="gym-setup">
+                {plates && <BarPreview plan={plates} open={() => {
+                  if (equipment.current) equipment.current.open = !equipment.current.open;
+                }} />}
+                {plates && <p className="gym-plates">{plates.label}</p>}
+                {(!exercise.repsOnly || exercise.beltLoad || exercise.grips || exercise.stages || exercise.bandAddon || exercise.isBandsOnly || exercise.assist) &&
+                  <details ref={equipment} className="gym-equipment" open={exercise.equipment === "cable" || !!exercise.stages}>
+                    <summary>Adjust {exercise.isBarbell ? "weight & plates" : "equipment"}</summary>
+                    <EquipmentControls exercise={exercise} set={set} totalWork={sets.filter(s => s.kind === "work").length}
+                      onPickWeight={w => actions.onPickWeight(index, i, w)}
+                      onPickBodyweight={w => actions.onPickBodyweight(index, i, w)}
+                      onPickGrip={v => actions.onPickGrip(index, i, v)}
+                      onToggleBand={v => actions.onToggleBand(index, i, v)}
+                      onClearBands={() => actions.onClearBands(index, i)} />
+                  </details>}
+              </div>
             </div>
-            {guide?.rirLabel && <p>Target {guide.rirLabel} RIR</p>}
-            {plates && <BarPreview plan={plates} open={() => {
-              if (equipment.current) equipment.current.open = !equipment.current.open;
-            }} />}
-            {plates && <p className="gym-plates">{plates.label}</p>}
-            {guide?.previous && <p>Last time · {guide.previous.label}</p>}
-            <LoadProgression offer={guide?.loadProgression} onApply={() => actions.onApplyLoadProgression(index, i)} />
-            {(!exercise.repsOnly || exercise.beltLoad || exercise.grips || exercise.stages || exercise.bandAddon || exercise.isBandsOnly || exercise.assist) &&
-              <details ref={equipment} className="gym-equipment" open={exercise.equipment === "cable" || !!exercise.stages}>
-                <summary>Adjust {exercise.isBarbell ? "weight & plates" : "equipment"}</summary>
-                <EquipmentControls exercise={exercise} set={set} totalWork={sets.filter(s => s.kind === "work").length}
-                  onPickWeight={w => actions.onPickWeight(index, i, w)}
-                  onPickBodyweight={w => actions.onPickBodyweight(index, i, w)}
-                  onPickGrip={v => actions.onPickGrip(index, i, v)}
-                  onToggleBand={v => actions.onToggleBand(index, i, v)}
-                  onClearBands={() => actions.onClearBands(index, i)} />
-              </details>}
             {!recovering && <>
               <RepPad set={set} log={log} />
               {set.kind === "work" && !last && <RirSelector value={set.rir} onPick={v => actions.onPickRir(index, i, v)} />}

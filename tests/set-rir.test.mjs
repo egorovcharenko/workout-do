@@ -1,4 +1,3 @@
-import * as followupLoad from "../lib/legacy/followup-load.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,8 +13,6 @@ import * as logging from '../lib/legacy/set-logging.js';
 import * as renames from '../lib/legacy/exercise-renames.js';
 import * as saveScope from '../lib/session-save-scope.js';
 import * as history from '../lib/legacy/exercise-history.js';
-import * as bench from '../lib/legacy/bench-progression.js';
-import * as squat from '../lib/legacy/squat-progression.js';
 
 function load(path, dependencies = {}, globals = {}) {
   const source = fs.readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -32,7 +29,6 @@ const set = (number, extra = {}) => ({ kind: 'work', idx: number, setNumber: num
 const fixture = () => [{ name: 'Dips', beltLoad: true, repsOnly: true, sets: [set(1), set(2)] }];
 const { RirSelector } = load('../components/session/RirSelector.jsx', {
   'react/jsx-runtime': jsxRuntime, '@/lib/legacy/set-rir': rir,
-    '@/lib/legacy/followup-load': followupLoad,
 });
 
 test('RIR buttons are optional and unselected; choosing and clearing does not log or advance a set', () => {
@@ -68,7 +64,6 @@ test('RIR updates save through workout actions without restarting rest, changing
   const { useWorkoutActions } = load('../components/session/useWorkoutActions.js', {
     react: { useEffect: effect => effect(), useRef: current => ({ current }) },
     '@/lib/legacy/set-rir': rir,
-    '@/lib/legacy/followup-load': followupLoad,
     '@/lib/legacy/session-persistence': { saveSessionSets: () => {} },
   });
   const actions = useWorkoutActions({ workout: { name: 'Dips Focus' }, exercises,
@@ -108,7 +103,6 @@ test('every RIR option, unset, and cleared survive serialization, database save 
   let stored;
   const database = load('../lib/db/sessions.ts', {
     '@/lib/legacy/set-rir': rir,
-    '@/lib/legacy/followup-load': followupLoad,
     '@/lib/session-save-scope': saveScope,
     '@/lib/firebase/client': { db: () => ({}) },
     '@/lib/log': { log: () => {} },
@@ -147,7 +141,7 @@ test('every RIR option, unset, and cleared survive serialization, database save 
 test('new workout sets never inherit RIR from previous workout hints', () => {
   const utils = load('../lib/legacy/session-utils.js', {
     './shared': shared, './session-persistence': { loadBodyweight: () => 165 },
-    './bench-progression': bench, './squat-progression': squat,
+
     './belt-load': belt, './set-logging': logging, './exercise-history': history,
     './exercise-renames': renames,
   });

@@ -35,7 +35,6 @@ import { warn } from "@/lib/log";
 import { regularToBlockWorkoutId, trainingBlockHints, resolveTrainingBlockSession } from "@/lib/training-block";
 import { applyProgramBuilder, parseProgramBuilder, programWorkouts as builderProgram } from "@/lib/program-builder";
 import { mainProgramContext } from "@/lib/main-program";
-import { withFollowupLoads } from "@/lib/legacy/followup-load";
 import { withRepGuidance } from "@/lib/legacy/rep-guidance";
 import { latestLoggedSet } from "@/lib/legacy/set-rir";
 import {
@@ -277,7 +276,7 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
         const deferredNames = loadDeferred(workout.name, activeDate);
         if (deferredNames.length) exs = applyDeferredOrder(exs, deferredNames);
         if (skippedNames.size || deferredNames.length) activateNextSet(exs);
-        setExercises(withFollowupLoads(exs, workout)); setLoaded(true);
+        setExercises(exs); setLoaded(true);
       } catch (e) { console.error("[V2] mount failed:", e);
         setLoadError(e.message || "The workout could not be loaded. Reload to try again.");
         setLoaded(true); } })(); return () => { cancelled = true; };

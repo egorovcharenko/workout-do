@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PLATE_COLORS } from "../components/session/plateColors.js";
-import { barPreview, platePlan, repOptions, sessionHighlights } from "../lib/legacy/gym-display.js";
+import { barPreview, platePlan, repOptions } from "../lib/legacy/gym-display.js";
 
 test("V3 changes plates from the actual previous stack, outside first", () => {
   const exercise = { isBarbell: true, sets: [{weight:45}, {weight:95}, {weight:135}] };
@@ -17,24 +17,6 @@ test("V3 rep choices respect low targets, prior results, and high suggestions", 
   assert.deepEqual(repOptions({repGuidance:{suggested:1}}), [1,2,3,4,5]);
   assert.equal(repOptions({repGuidance:{suggested:25,previous:{reps:20}}})[2], 25);
   assert.equal(repOptions({repGuidance:{previous:{reps:7}}})[2], 7);
-});
-
-test("V3 highlights only record improvements with prior history", () => {
-  assert.deepEqual(sessionHighlights([], {
-    Squat:[{value:125},{value:130}], Press:[{value:45}], Bench:[{value:90},{value:90}]
-  }).records, ["Squat · 130 lb"]);
-});
-
-test("V3 next-session guidance requires all group sets and respects effort", () => {
-  const offer = { setNumbers:[1,2], required:2, qualifying:1, upper:8, weight:150, fromWeight:145, reps:5, groupLabel:"S1–S2" };
-  const sets = [1,2].map(setNumber => ({setNumber, kind:"work", completed:true, reps:8, repGuidance:{loadProgression:offer}}));
-  const next = () => sessionHighlights([{name:"Squat", sets}], {}).next;
-  assert.equal(next().length, 1);
-  assert.match(next()[0], /150 lb/);
-  sets[1].rir = "0";
-  assert.match(next()[0], /145 lb/);
-  sets[1].completed = false;
-  assert.deepEqual(next(), []);
 });
 
 import React from "react";

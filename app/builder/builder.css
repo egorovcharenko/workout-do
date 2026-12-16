@@ -101,3 +101,5 @@ html, body { background: #0B0F14; }
 .bld-set-line { flex-wrap:nowrap; gap:5px; }
 .bld-set-line .bld-x { width:28px; flex-shrink:0; }
 .bld-set-line .bld-idx { width:18px; flex-shrink:0; }
+
+.bld-set-line .bld-num { min-width:0; flex:1 1 auto; padding:0 1px; font-size:14px }

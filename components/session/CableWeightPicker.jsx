@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import {
   CABLE_SIDE_MAX,
   CABLE_WEIGHT_STEP,
@@ -46,16 +45,12 @@ function CableWeightPicker({ exerciseName, value, onPick, compact = false }) {
   const sides = barbell || handles === 2 ? 2 : cableSides(exerciseName);
   const bounds = cableWeightBounds(exerciseName);
   const requested = Number(value) || 0;
-  const weight = clampCableWeight(requested, exerciseName);
+  const weight = requested;
   const perSide = cableWeightPerSide(weight, exerciseName);
   const loadedCount = Math.max(
     1,
     Math.min(VISUAL_PLATES, Math.round((perSide / CABLE_SIDE_MAX) * VISUAL_PLATES)),
   );
-  useEffect(() => {
-    if (requested !== weight) onPick(weight);
-  }, [onPick, requested, weight]);
-
   const pickWeight = (next) => {
     onPick(clampCableWeight(next, exerciseName));
   };

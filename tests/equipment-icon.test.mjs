@@ -24,7 +24,7 @@ test("saved Speediance lifts retain sets and order without borrowing barbell loa
     const lift = workout.exercises[0];
     assert.equal(lift.equipment, "cable");
     assert.deepEqual(lift.defaultWork, [null,null,null,null]);
-    assert.equal(lift.loadProgression.groups.length, 4);
+    assert.equal(lift.loadProgression, undefined);
     assert.equal(cableMode(name), "barbell");
     assert.equal(setupFor(lift), "Floor · long bar");
   }

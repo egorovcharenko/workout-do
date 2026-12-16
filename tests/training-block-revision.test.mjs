@@ -9,15 +9,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as block from '../lib/training-block.js';
 import * as shared from '../lib/legacy/shared.js';
 import * as duration from '../lib/legacy/duration-estimates.js';
-import * as bench from '../lib/legacy/bench-progression.js';
-import * as squat from '../lib/legacy/squat-progression.js';
 import * as belt from '../lib/legacy/belt-load.js';
 import * as logging from '../lib/legacy/set-logging.js';
 import * as history from '../lib/legacy/exercise-history.js';
 import * as renames from '../lib/legacy/exercise-renames.js';
 import * as cable from '../lib/legacy/cable-stack.js';
 import { withRepGuidance } from '../lib/legacy/rep-guidance.js';
-import { applySuggestedLoad } from '../lib/legacy/load-guidance.js';
 
 function loadModule(path, dependencies) {
   const exports = {};
@@ -30,7 +27,7 @@ function loadModule(path, dependencies) {
 }
 const utils = loadModule('../lib/legacy/session-utils.js', {
   './shared': shared, './session-persistence': { loadBodyweight: () => 165 },
-  './duration-estimates': duration, './bench-progression': bench, './squat-progression': squat,
+  './duration-estimates': duration,
   './belt-load': belt, './set-logging': logging, './exercise-history': history, './cable-stack': cable,
   './exercise-renames': renames,
 });
@@ -103,10 +100,10 @@ test('bench makes only the reviewed top-set adjustment and preserves the three b
   assert.equal(work(flatten(w, [later, prev]), 'Barbell Bench Press')[0].weight, 152, 'The starting adjustment never becomes a ceiling');
 });
 
-test('cable and dumbbell accessories progress with reserve confirmation while all logged reps remain untouched', () => {
+test('cable and dumbbell accessories keep logged loads while all logged reps remain untouched', () => {
   // `seeded` is what the logged rows mean today: a per-stack row on a
   // two-stack lift reports the load it really was.
-  for (const [name, id, weight, reps, seeded, expected] of [
+  for (const [name, id, weight, reps, seeded] of [
     ['Cable Tricep Pushdowns','strength-accessories-2',55,12,55,56],
     ['Low Row','strength-b',65,12,65,66],
     ['Incline Cable Curls','strength-accessories-2',20,15,20,21],
@@ -116,9 +113,8 @@ test('cable and dumbbell accessories progress with reserve confirmation while al
     const sessions = ['2026-09-12','2026-09-18'].map(date => session(w.name,date,rows,{ cable_weight_mode: 'per_stack',state_json:JSON.stringify({trainingBlock:run}) })).reverse();
     const guided = guide(w, sessions); const ei = guided.findIndex(e => e.name === name); const si = guided[ei].sets.findIndex(s => s.kind === 'work');
     const offer = guided[ei].sets[si].repGuidance.loadProgression;
-    assert.equal(offer.ready,true,name); assert.equal(offer.weight,expected,name); assert.equal(offer.rirLabel,'1–2');
-    const accepted = applySuggestedLoad(guided,ei,si);
-    assert.equal(accepted[ei].sets[si].weight,expected); assert.equal(accepted[ei].sets[si].reps,null);
+    assert.equal(offer,undefined);
+    assert.equal(guided[ei].sets[si].reps,null);
     assert.equal(guided[ei].sets[si].weight,seeded);
   }
 });
@@ -176,8 +172,7 @@ test('accessory progression finds its regular baseline across unrelated workout 
     session('Dips Focus','2026-09-01',[row('Dips',1,25,11,{load_type:'belt'})]),
     session('Shrugs Focus','2026-08-30',rows,{cable_weight_mode:'per_stack'})];
   const sets = work(guide(w,past),'Cable Tricep Pushdowns');
-  assert.equal(sets[0].repGuidance.loadProgression.qualifying,2);
-  assert.equal(sets[0].repGuidance.loadProgression.weight,56);
+  assert.equal(sets[0].repGuidance.loadProgression,undefined);
 });
 
 test('replacement cable fly keeps three sets and seeds its actual cable history before Accessories 1 has a result', () => {
@@ -225,23 +220,19 @@ test('wrist curls keep cable controls and optional RIR on both accessory days', 
     assert.ok(e.sets.every(s => s.kind === 'work' && s.rir == null && s.reps == null));
     assert.deepEqual(plain(e.sets.map(s => s.repGuidance.range)), [[15,25],[15,25]]);
     assert.ok(e.sets.every(s => s.repGuidance.rirLabel === '1–2'));
-    for (const [reps, rir, ready] of [[[25,24], '1-2', false], [[25,25], '0', false], [[25,25], '1-2', true]]) {
+    for (const [reps, rir] of [[[25,24], '1-2', false], [[25,25], '0', false], [[25,25], '1-2', true]]) {
       const prev = session(w.name, '2026-09-18', reps.map((r,i) => row(name,i+1,10,r,{rir})), {state_json:JSON.stringify({trainingBlock:run})});
       const guided = guide(w, [prev]);
       const wristIdx = guided.findIndex(ex => ex.name === name);
       const wrist = guided[wristIdx];
       const offer = wrist.sets[0].repGuidance.loadProgression;
-      assert.equal(offer.ready, ready);
-      assert.equal(offer.weight, 11);
-      if (ready) {
-        const accepted = applySuggestedLoad(guided, wristIdx, 0);
-        assert.deepEqual(plain(accepted[wristIdx].sets.map(s => s.weight)), [11,11]);
-      }
+      assert.equal(offer, undefined);
+      assert.deepEqual(plain(wrist.sets.map(s => s.weight)), [10,10]);
     }
   }
 });
 
-test('cable chest fly starts Shrugs Focus pulling both sides and progresses all three sets together', () => {
+test('cable chest fly starts Shrugs Focus pulling both sides and keeps all three loads manual', () => {
   const name = 'Cable Chest Fly';
   const w = getWorkout('strength-accessories-2');
   const e = guide(w, [])[0];
@@ -259,12 +250,10 @@ test('cable chest fly starts Shrugs Focus pulling both sides and progresses all 
   assert.deepEqual(plain(working.map(s => s.repGuidance.range)), [[12,20],[12,20],[12,20]]);
   assert.ok(working.every(s => !s.completed && s.reps == null && s.rir == null && s.repGuidance.rirLabel === '2'));
   assert.ok(!getWorkout('strength-accessories-1').exercises.some(e => e.name === name));
-  for (const [reps, ready] of [[[20,20], false], [[20,20,19], false], [[20,20,20], true]]) {
+  for (const [reps] of [[[20,20], false], [[20,20,19], false], [[20,20,20], true]]) {
     const prev = session(w.name, '2026-09-18', reps.map((r,i) => row(name,i+1,10,r,{rir:'1-2'})), {state_json:JSON.stringify({trainingBlock:run})});
     const offer = guide(w, [prev])[0].sets.find(s => s.kind === 'work').repGuidance.loadProgression;
-    assert.equal(offer.ready, ready);
-    // 10 per handle, as the machine shows it; it adds 1 lb per handle at a time.
-    assert.equal(offer.weight, 11);
+    assert.equal(offer, undefined);
   }
 });
 
@@ -285,4 +274,14 @@ test('a renamed exercise prefills from history saved under its old name (Nov 6, 
   const workSets = wrist.sets.filter(s => s.kind === 'work');
   assert.deepEqual(plain(workSets.map(s => s.lastWeight)), [25, 25]);
   assert.deepEqual(plain(workSets.map(s => s.weight)), [25, 25]);
+});
+
+test('explicit working weights override history without replacing the previous result', () => {
+  const w = getWorkout('strength-a');
+  const name = 'Barbell Back Squat';
+  const edited = { ...w, exercises: w.exercises.map(e => e.name === name ? {...e, workWeights:[125,115,null]} : e) };
+  const history = [session(w.name,'2026-09-18',[1,2,3].map(n => row(name,n,145,10)), {state_json:JSON.stringify({trainingBlock:run})})];
+  const sets = work(guide(edited,history),name);
+  assert.deepEqual(plain(sets.map(s => s.weight)),[125,115,145]);
+  assert.equal(sets[0].lastWeight,145);
 });

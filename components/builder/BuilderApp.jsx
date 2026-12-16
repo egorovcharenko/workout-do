@@ -82,10 +82,12 @@ function ExerciseEditor({ entry, onChange, onRemove, onMove, onVariant, moveTarg
   })()) });
   return (
     <div className="bld-editor">
-      <div className="bld-editor-head"><span>Sets · reps @ RIR (RIR optional)</span></div>
+      <div className="bld-editor-head"><span>Set · lb × reps @ RIR</span></div>
       {entry.sets.map((range, i) => (
         <div className="bld-line bld-set-line" key={i}>
           <span className="bld-idx">{i + 1}</span>
+          <NumberField label={`Set ${i + 1} weight in pounds`} value={entry.weights?.[i]} step={0.5} width={52} placeholder="lb"
+            onChange={v => onChange({ ...entry, weights: entry.sets.map((_, j) => j === i ? v : entry.weights?.[j] ?? null) })} />
           {range ? (<>
             <NumberField label={`Set ${i + 1} minimum reps`} value={range[0]} min={1} width={46} onChange={v => setRange(i, 0, v)} />
             <span className="bld-dash">–</span>
@@ -97,9 +99,10 @@ function ExerciseEditor({ entry, onChange, onRemove, onMove, onVariant, moveTarg
           <NumberField label={`Set ${i + 1} reps in reserve`} value={entry.rir?.[i]} min={0} width={50} placeholder="RIR"
             onChange={v => onChange({ ...entry, rir: entry.sets.map((_, j) => j === i ? (v == null ? null : Math.min(10, Math.round(v))) : entry.rir?.[j] ?? null) })} />
           <button className="bld-x" aria-label={`Remove set ${i + 1}`} disabled={entry.sets.length <= 1}
-            onClick={() => onChange({ ...entry, sets: entry.sets.filter((_, j) => j !== i), rir: entry.sets.map((_, j) => entry.rir?.[j] ?? null).filter((_, j) => j !== i) })}>×</button>
+            onClick={() => onChange({ ...entry, sets: entry.sets.filter((_, j) => j !== i), weights: entry.weights?.filter((_, j) => j !== i), rir: entry.sets.map((_, j) => entry.rir?.[j] ?? null).filter((_, j) => j !== i) })}>×</button>
         </div>
       ))}
+      <small className="bld-muted">Blank lb uses history. Dips and pull-ups use added weight.</small>
       <button className="bld-add-line" onClick={() => onChange({ ...entry, sets: [...entry.sets, entry.sets[entry.sets.length - 1]], rir: [...entry.sets.map((_, j) => entry.rir?.[j] ?? null), entry.rir?.[entry.sets.length - 1] ?? null] })}>+ Set</button>
 
       <div className="bld-editor-head"><span>{entry.superset ? "Rest after each round · whole superset" : "Rest between sets"}</span></div>

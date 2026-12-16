@@ -30,7 +30,7 @@ test('calendar continues after expiry and ignores old scheduled, paused and canc
   assert.equal(JSON.stringify(settings),unchanged);
 });
 
-test('promotion carries actual loads, added sets, previous reps and progression across the old return date',()=>{
+test('promotion carries actual loads, added sets, previous reps and manual changes across the old return date',()=>{
   const before=saved('before','2026-09-18',[row(145,8),row(145,9,2),row(125,10,3),row(115,10,4)]);
   const context=mainProgramContext(settings);
   const resolved=resolveTrainingBlockSession(work,context,null,WORKOUTS);
@@ -42,8 +42,7 @@ test('promotion carries actual loads, added sets, previous reps and progression 
   const guidance=withRepGuidance([exercise],history,{workout:resolved.workout,block:resolved.block,date:'2026-10-06'})[0].sets[0].repGuidance;
   assert.equal(guidance.previous.reps,8);
   assert.equal(guidance.rirLabel,'1–2');
-  assert.equal(guidance.loadProgression.ready,true);
-  assert.equal(guidance.loadProgression.weight,150);
+  assert.equal(guidance.loadProgression,undefined);
   const after=saved('after','2026-10-06',[row(150,6)],resolved.block);
   assert.equal(trainingBlockHints(work,[after,before],mainProgramContext({}))['Barbell Back Squat|working|1'].weight_lb,150);
 });

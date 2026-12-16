@@ -7,8 +7,6 @@ import * as block from '../lib/training-block.js';
 import * as sharedModule from '../lib/legacy/shared.js';
 const shared = { ...sharedModule, BLOCK_WORKOUTS: sharedModule.LEGACY_BLOCK_WORKOUTS };
 import * as duration from '../lib/legacy/duration-estimates.js';
-import * as bench from '../lib/legacy/bench-progression.js';
-import * as squat from '../lib/legacy/squat-progression.js';
 import * as belt from '../lib/legacy/belt-load.js';
 import * as logging from '../lib/legacy/set-logging.js';
 import * as history from '../lib/legacy/exercise-history.js';
@@ -16,7 +14,6 @@ import * as renames from '../lib/legacy/exercise-renames.js';
 import * as cableStackModule from '../lib/legacy/cable-stack.js';
 import { exerciseHintsWithDeloadBootstrap } from '../lib/legacy/exercise-hints.js';
 import { withRepGuidance } from '../lib/legacy/rep-guidance.js';
-import { applySuggestedLoad } from '../lib/legacy/load-guidance.js';
 
 const run = block.createTrainingBlock('2026-09-06', 'run-one', '2026-09-05');
 const settings = { workout_plan: '[{"workout":"RDL Focus"}]', bodyweight: '165', training_block: JSON.stringify(run) };
@@ -37,7 +34,7 @@ function loadModule(path, dependencies, globals = {}) {
 
 const utils = loadModule('../lib/legacy/session-utils.js', {
   './shared': shared, './session-persistence': { loadBodyweight: () => 165 },
-  './duration-estimates': duration, './bench-progression': bench, './squat-progression': squat,
+  './duration-estimates': duration,
   './belt-load': belt, './set-logging': logging, './exercise-history': history, './cable-stack': cableStackModule,
   './exercise-renames': renames,
 });
@@ -115,7 +112,7 @@ test('block hints use the latest program session with the lift (A or B), never u
   assert.deepEqual(block.trainingBlockHints(workout('strength-a'), rows, { ...run, instanceId: 'new-run' }), {});
 });
 
-test('accepted progression survives a save and becomes the next matching workout load at the lower rep target', () => {
+test('a manual change survives a save and becomes the next matching workout load at the lower rep target', () => {
   const w = workout('strength-a');
   const past = ['2026-09-06', '2026-09-12'].map(date => session(w.name, date, [1, 2, 3].map(n => benchRow(135, n, '8'))));
   const options = { workout: w, block: run, date: '2026-09-18', sessionId: 'current' };
@@ -123,8 +120,10 @@ test('accepted progression survives a save and becomes the next matching workout
   const guided = withRepGuidance(raw, past, options);
   const eIdx = guided.findIndex(ex => ex.name === 'Barbell Bench Press');
   const sIdx = guided[eIdx].sets.findIndex(set => set.kind === 'work');
-  const next = applySuggestedLoad(guided, eIdx, sIdx);
-  assert.deepEqual(plain(workSets(next, 'Barbell Bench Press').map(s => [s.weight, s.reps])), [[137, null], [137, null], [137, null]]);
+  assert.equal(guided[eIdx].sets[sIdx].repGuidance.loadProgression, undefined);
+  const next = guided;
+  workSets(next, 'Barbell Bench Press')[0].weight = 137;
+  assert.deepEqual(plain(workSets(next, 'Barbell Bench Press').map(s => [s.weight, s.reps])), [[137, null], [135, null], [135, null]]);
 
   const persistence = loadModule('../lib/legacy/session-persistence.js', {
     '@/lib/db/api': { api: {} }, './shared': shared, './session-utils': utils, './belt-load': belt, './set-logging': logging, './exercise-renames': renames,
@@ -132,8 +131,8 @@ test('accepted progression survives a save and becomes the next matching workout
   persistence.setSessionTrainingBlock(w.name, options.date, run);
   const draft = persistence.serializeForSave(next, w.name, 'current', null, 120, options.date);
   const savedSets = JSON.parse(draft.state_json).setsMap['Barbell Bench Press'].filter(s => s.kind === 'work');
-  assert.deepEqual(savedSets.map(s => s.weight), [137, 137, 137]);
-  assert.equal(draft.sets.length, 0, 'Accepting progression is not a logged workout');
+  assert.deepEqual(savedSets.map(s => s.weight), [137, 135, 135]);
+  assert.equal(draft.sets.length, 0, 'Changing weight is not a logged workout');
   for (const set of workSets(next, 'Barbell Bench Press')) {
     set.reps = 6; set.completed = true; set.logged_at = '2026-09-18T12:20:00Z';
   }
@@ -142,10 +141,10 @@ test('accepted progression survives a save and becomes the next matching workout
   // Firestore stores the save payload's `workout` field as `workout_name`.
   const history = [{ ...finished, workout_name: finished.workout }, ...past];
   const following = utils.flattenTemplate(w, {}, block.trainingBlockHints(w, history, run));
-  assert.deepEqual(plain(workSets(following, 'Barbell Bench Press').map(s => s.weight)), [137, 137, 137]);
+  assert.deepEqual(plain(workSets(following, 'Barbell Bench Press').map(s => s.weight)), [137, 135, 135]);
   const followingGuidance = withRepGuidance(following, history, { ...options, sessionId: 'next', date: '2026-09-24' });
   assert.deepEqual(plain(workSets(followingGuidance, 'Barbell Bench Press').map(s => s.repGuidance.suggested)), [7, 7, 7]);
-  assert.ok(workSets(followingGuidance, 'Barbell Bench Press').every(s => !s.repGuidance.loadProgression.ready));
+  assert.ok(workSets(followingGuidance, 'Barbell Bench Press').every(s => !s.repGuidance.loadProgression));
 });
 
 test('accessories retain the existing dragon stage and start dips with the agreed belt load', () => {
