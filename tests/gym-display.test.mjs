@@ -61,6 +61,8 @@ test("gym layout renders the real timeline, active rep buttons and recovery", ()
   assert.ok(lift.includes(PLATE_COLORS[45].bg));
   const recovering = render({ total: 90, left: 65 });
   assert.match(recovering, /1:05/);
+  assert.match(recovering, /Skip rest.*↵ Enter/);
+  assert.doesNotMatch(lift, /Skip rest/);
   assert.doesNotMatch(recovering, /Log 8 reps/);
   assert.equal(render({ total: 90, left: 0 }), lift);
   assert.doesNotMatch(lift + recovering, /<details|<input|Next set/);

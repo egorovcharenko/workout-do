@@ -60,7 +60,30 @@ function BarPreview({ plan: { target, shared } }) {
   </div>;
 }
 
-function Recovery({ rest, add, toggle, skip }) {
+function useWorkoutKeys(active, onEnter, pad, move) {
+  useEffect(() => {
+    if (!active) return;
+    const onKey = event => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          (event.key !== "Enter" && (!move || !["ArrowLeft", "ArrowRight"].includes(event.key))) ||
+          (event.target !== document.body && !pad?.current?.contains(event.target)) ||
+          document.querySelector('[role="dialog"], [role="menu"], :popover-open')) return;
+      if (event.key === "Enter") {
+        if (event.isComposing) return;
+        event.preventDefault();
+        if (!event.repeat) onEnter();
+        return;
+      }
+      event.preventDefault();
+      move(event.key === "ArrowLeft" ? -1 : 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, move, onEnter, pad]);
+}
+
+function Recovery({ rest, add, toggle, skip, active }) {
+  useWorkoutKeys(active, skip);
   const { left, total, paused } = rest;
   const fill = 1 - Math.min(1, Math.max(0, left / Math.max(total, 1)));
   return <section className="gym-rest" style={{ "--fill": fill * 100 + "%" }}>
@@ -73,7 +96,7 @@ function Recovery({ rest, add, toggle, skip }) {
       {paused && <button onClick={toggle}>Resume</button>}
       <button onClick={() => add(15)}>+15s</button>
       <button className="primary" onClick={skip}>
-        Skip rest
+        Skip rest{active && <span className="gym-enter"> ↵ Enter</span>}
       </button>
     </div>
   </section>;
@@ -89,25 +112,7 @@ function RepPad({ exercise, set, log, active }) {
   const center = Math.max(selected - 2, Math.min(first + 2, selected + 2));
   const move = useCallback(delta => setPicked(value => Math.min(999, Math.max(1, (value ?? initial) + delta))), [initial]);
 
-  useEffect(() => {
-    if (!active) return;
-    const onRepKey = event => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-          !["ArrowLeft", "ArrowRight", "Enter"].includes(event.key) ||
-          (event.target !== document.body && !pad.current?.contains(event.target)) ||
-          document.querySelector('[role="dialog"], [role="menu"], :popover-open')) return;
-      if (event.key === "Enter") {
-        if (event.isComposing) return;
-        event.preventDefault();
-        if (!event.repeat) log(selected);
-        return;
-      }
-      event.preventDefault();
-      move(event.key === "ArrowLeft" ? -1 : 1);
-    };
-    window.addEventListener("keydown", onRepKey);
-    return () => window.removeEventListener("keydown", onRepKey);
-  }, [active, move, selected, log]);
+  useWorkoutKeys(active, () => log(selected), pad, move);
 
   return <section className="gym-pad" ref={pad}>
     <small aria-live="polite">Log reps · {active && <span className="gym-enter">Enter logs </span>}{recapLoadLabel(exercise, set)} × {selected}</small>
@@ -266,7 +271,7 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
               </div>
             </div>
             <div className="gym-action">
-              {recovering ? <Recovery {...{ rest, add, toggle, skip }} /> :
+              {recovering ? <Recovery active={panel === "lift" && !pending} {...{ rest, add, toggle, skip }} /> :
                 <RepPad active={panel === "lift" && !pending} exercise={exercise} set={set} log={log} />}
             </div>
             {set.kind === "work" && !last && <RirSelector value={set.rir} onPick={v => actions.onPickRir(index, i, v)} />}
