@@ -2,8 +2,8 @@
 
 import { cloneElement, useEffect, useRef, useState } from "react";
 import { TEST_MODE } from "@/lib/legacy/shared";
-import { platesForExerciseSet } from "@/lib/legacy/bar-stack";
-import { platePlan, repOptions } from "@/lib/legacy/gym-display";
+import { PLATE_COLORS } from "./plateColors";
+import { barPreview, repOptions } from "@/lib/legacy/gym-display";
 import { recapLoadLabel } from "@/lib/legacy/workout-recap";
 import { EquipmentControls } from "./ActiveSetBlock";
 import { LoadProgression } from "./LoadProgression";
@@ -11,20 +11,50 @@ import { RirSelector } from "./RirSelector";
 import { EquipmentIcon } from "./EquipmentIcon";
 import "./gym.css";
 
-function BarPreview({ sets, index, open }) {
-  const plates = platesForExerciseSet(sets, index);
-  return <button className="gym-bar" onClick={open}
-    aria-label={"Adjust barbell. " + (plates.length ? plates.join(", ") + " pounds per side" : "Empty bar")}>
-    <svg viewBox="0 0 320 54" width="320" height="54" aria-hidden="true">
-      <rect x="4" y="24" width="312" height="6" rx="3" fill="#687984" />
-      {[false, true].map(mirror => <g key={String(mirror)} transform={mirror ? "translate(320 0) scale(-1 1)" : undefined}>
-        <rect x="4" y="21" width="91" height="12" rx="2" fill="#9eabb4" />
-        <rect x="90" y="16" width="6" height="22" rx="2" fill="#52636d" />
-        {plates.map((weight, k) => {
-          const width = Math.min(14, 84 / plates.length);
-          const height = 16 + Math.sqrt(weight) * 5;
-          return <rect key={k} x={89 - (k + 1) * width} y={27 - height / 2} width={width * .9}
-            height={height} rx="2" fill={weight >= 25 ? "#78e6dc" : "#90a3b3"} />;
+function BarPreview({ plan: { target, shared }, open }) {
+  // Reserve space for every plate, including repeated plates and fractional loads.
+  const pitch = Math.min(29, 115 / Math.max(1, target.length));
+  const width = pitch * .92;
+  return <button type="button" className="gym-bar" onClick={open}
+    aria-label={"Adjust barbell. " + (target.length ? target.join(", ") + " pounds per side" : "Empty bar")}>
+    <svg viewBox="0 0 360 88" aria-hidden="true">
+      <defs>
+        <linearGradient id="gym-steel" x2="0" y2="1">
+          <stop stopColor="#687986"/><stop offset=".25" stopColor="#dbe5eb"/>
+          <stop offset=".53" stopColor="#99aab6"/><stop offset="1" stopColor="#455360"/>
+        </linearGradient>
+        <linearGradient id="gym-rim">
+          <stop stopColor="#000" stopOpacity=".38"/><stop offset=".2" stopColor="#fff" stopOpacity=".14"/>
+          <stop offset=".42" stopOpacity="0"/><stop offset=".82" stopOpacity=".05"/><stop offset="1" stopOpacity=".42"/>
+        </linearGradient>
+        <pattern id="gym-grip" width="3" height="3" patternUnits="userSpaceOnUse">
+          <path d="M0 0l3 3m0-3L0 3" stroke="#263843" strokeWidth=".6"/>
+        </pattern>
+      </defs>
+      <rect x="6" y="44" width="348" height="8" rx="3" fill="url(#gym-steel)"/>
+      {[1,-1].map(side => <g key={side} transform={`translate(${180 + side * 53} 48)`}>
+        <g transform={`scale(${side} 1)`}>
+          <rect x="-44" y="-4" width="30" height="8" fill="url(#gym-grip)"/>
+          <rect y="-8" width="121" height="16" rx="3" fill="url(#gym-steel)"/>
+          <path d="M116 -8v16M118 -8v16" stroke="#40505b"/>
+          <rect x="-5" y="-14" width="9" height="28" rx="2" fill="url(#gym-steel)" stroke="#455563"/>
+        </g>
+        {target.map((weight, k) => {
+          const height = 26 + Math.sqrt(weight) * 6;
+          const { bg } = PLATE_COLORS[weight];
+          const adding = k >= shared;
+          const vertical = width < 23 || weight % 1 !== 0;
+          const size = vertical ? Math.min(13, width * .78) : 15;
+          return <g key={k} transform={`translate(${side * (5 + pitch * (k + .5))} 0)`}>
+            <rect x={-width/2} y={-height/2} width={width} height={height} rx="4" fill={bg}/>
+            <rect x={-width/2} y={-height/2} width={width} height={height} rx="4" fill="url(#gym-rim)"
+              stroke={adding ? "#a6fff4" : "#ffffff38"} strokeWidth={adding ? 1.5 : 1}/>
+            <text textAnchor="middle" dy=".35em" fontSize={size} fontWeight="800"
+              transform={vertical ? "rotate(-90)" : undefined}
+              fill={[45, 5, 2.5, .5].includes(weight) ? "white" : "#09161c"}>{weight}</text>
+            {adding && <path d="M-3.5 0h7M0 -3.5v7" transform={`translate(0 ${-height/2 - 8})`}
+              stroke="#78e6dc" strokeWidth="2" strokeLinecap="round"/>}
+          </g>;
         })}
       </g>)}
     </svg>
@@ -90,7 +120,7 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
   const guide = set?.repGuidance;
   const recovering = Boolean(rest && !finished && set);
   const phase = sets.filter(s => s.kind === set?.kind);
-  const plates = platePlan(exercise, i, last);
+  const plates = barPreview(exercise, i, last);
   const skipped = exercises.reduce((sum, ex) => sum + ex.sets.filter(s => !s.completed && (s.userSkipped || ex.skipped)).length, 0);
   const log = reps => {
     if (!set || recovering || !Number.isSafeInteger(reps) || reps < 1) return;
@@ -171,10 +201,10 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
               {(guide?.suggested || guide?.rangeLabel) && <><span> × </span>{guide.suggested ?? guide.rangeLabel}</>}
             </div>
             {guide?.rirLabel && <p>Target {guide.rirLabel} RIR</p>}
-            {plates && <BarPreview sets={sets} index={i} open={() => {
+            {plates && <BarPreview plan={plates} open={() => {
               if (equipment.current) equipment.current.open = !equipment.current.open;
             }} />}
-            {plates && <p className="gym-plates">{plates}</p>}
+            {plates && <p className="gym-plates">{plates.label}</p>}
             {guide?.previous && <p>Last time · {guide.previous.label}</p>}
             <LoadProgression offer={guide?.loadProgression} onApply={() => actions.onApplyLoadProgression(index, i)} />
             {(!exercise.repsOnly || exercise.beltLoad || exercise.grips || exercise.stages || exercise.bandAddon || exercise.isBandsOnly || exercise.assist) &&

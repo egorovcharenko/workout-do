@@ -87,7 +87,7 @@
 .gym-highlights > div { margin: 14px 0; padding: 16px; border-radius: 14px; background: #112427; color: #e9f6f7; }
 .gym-highlights h2 { font-size: 16px; color: #78e6dc; font-weight: 700; }
 .gym-highlights p { font-size: 14px; margin-top: 6px; }
-.gym-main .gym-bar { display: block; width: min(100%, 360px); margin: 8px auto 0; background: transparent; border: 1px solid transparent; padding: 0; }
+.gym-main button.gym-bar:not(.gym-equipment *) { display: block; width: min(100%, 390px); margin: 8px auto 0; padding: 0 6px; background: radial-gradient(ellipse at center, #1c2a32, #10191f); }
 .gym-bar svg { display: block; width: 100%; }
 .gym-main .gym-bar + p { margin-top: 2px; }
 .gym-load { text-wrap: balance; }
