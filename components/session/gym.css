@@ -35,16 +35,12 @@
 .gym-phase h1 { margin: 0 auto 0 0; min-width: 0; }
 .gym-phase { margin-bottom: 8px; }
 .gym-phase small { white-space: nowrap; }
-.gym-goal { display: flex; gap: 4px 12px; align-items: baseline; flex-wrap: wrap; color: var(--ice); font-size: 15px; }
-.gym-goal strong { font-size: clamp(19px, 3.5cqi, 26px); color: #f4f8fa; }
-.gym-target { container-type: inline-size; }
+.gym-goal { display: flex; gap: 4px 12px; align-items: baseline; flex-wrap: wrap; color: var(--ice); font-size: clamp(17px, 3cqi, 22px); margin: 6px 0; }
+.gym-goal strong { font-size: clamp(28px, 6cqi, 46px); line-height: 1.1; color: #f4f8fa; letter-spacing: -.04em; }
+.gym-goal strong span { font-size: .52em; letter-spacing: 0; }
 .gym-prescription:has(.gym-setup:empty) .gym-goal { justify-content: center; }
-.gym-load span { white-space: pre; }
-@container (max-width: 230px) {
-  .gym-target .gym-load { font-size: clamp(20px, 15cqi, 32px); }
-}
-.gym-load { font-size: clamp(32px, 7cqi, 54px); line-height: 1.1; font-weight: 700; letter-spacing: -.055em; overflow-wrap: anywhere; }
-.gym-load span { font-size: .48em; letter-spacing: 0; color: var(--sub); font-weight: 500; }
+.gym-load { font-size: clamp(36px, 7.2cqi, 58px); line-height: 1.08; font-weight: 700; letter-spacing: -.055em; overflow-wrap: anywhere; }
+.gym-load span { white-space: pre; font-size: .48em; letter-spacing: 0; color: var(--sub); font-weight: 500; }
 .gym-main p { font-size: 15px; color: var(--sub); margin: 10px 0; }
 .gym-main .gym-plates { color: var(--ice); font-weight: 600; }
 .gym-tabs { display: none; }
@@ -135,7 +131,7 @@
   .gym-last { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .gym-last .rir-selector { flex-shrink: 0; }
   .gym-last > div:first-child { min-width: 0; }
-  .gym-load { font-size: clamp(24px, 14cqi, 48px); }
+  .gym-prescription .gym-target p { font-size: clamp(15px, 2.6cqi, 18px); }
   .gym-main .gym-rest .gym-row button { padding-inline: 4px; font-size: 14px; }
 }
 @container (max-width: 560px) {
@@ -158,7 +154,8 @@
   .gym-phase small { font-size: 10px; letter-spacing: .06em; }
   .gym-focus h1 { font-size: 20px; }
   .gym-target p { display: inline-block; margin: 4px 5px; font-size: 13px; }
-  .gym-load { font-size: clamp(27px, 10cqi, 38px); }
+  .gym-load { font-size: clamp(36px, 12cqi, 46px); }
+  .gym-goal strong { font-size: clamp(28px, 9cqi, 36px); }
   .gym-goal { justify-content: center; }
   .gym-last { padding: 0 6px 4px; font-size: 13px; }
   .gym-last .rir-selector-label { position: static; clip-path: none; }

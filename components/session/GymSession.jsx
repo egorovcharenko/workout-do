@@ -88,20 +88,26 @@ function RepPad({ exercise, set, log, active }) {
 
   useEffect(() => {
     if (!active) return;
-    const onArrow = event => {
+    const onRepKey = event => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-          (event.key !== "ArrowLeft" && event.key !== "ArrowRight") ||
+          !["ArrowLeft", "ArrowRight", "Enter"].includes(event.key) ||
           (event.target !== document.body && !pad.current?.contains(event.target)) ||
           document.querySelector('[role="dialog"], [role="menu"], :popover-open')) return;
+      if (event.key === "Enter") {
+        if (picked === null) return;
+        event.preventDefault();
+        if (!event.repeat) log(selected);
+        return;
+      }
       event.preventDefault();
       move(event.key === "ArrowLeft" ? -1 : 1);
     };
-    window.addEventListener("keydown", onArrow);
-    return () => window.removeEventListener("keydown", onArrow);
-  }, [active, move]);
+    window.addEventListener("keydown", onRepKey);
+    return () => window.removeEventListener("keydown", onRepKey);
+  }, [active, move, picked, selected, log]);
 
   return <section className="gym-pad" ref={pad}>
-    <small aria-live="polite">Log reps · {recapLoadLabel(exercise, set)} × {selected}</small>
+    <small aria-live="polite">{picked === null ? "Log reps" : "Enter logs"} · {recapLoadLabel(exercise, set)} × {selected}</small>
     <div className="gym-row">
       <button aria-label="Lower rep counts" disabled={selected === 1} onClick={() => move(-1)}>‹</button>
       {repOptions(set, selected).map(n =>
@@ -206,7 +212,7 @@ export function GymSession({ header, timeline, stats, exercises, index, current,
               <div className="gym-target">
                 <div className="gym-load"><Load exercise={exercise} set={set} /></div>
                 <div className="gym-goal">
-                  {(guide?.suggested || guide?.rangeLabel) && <strong>{guide.suggested ?? guide.rangeLabel} reps</strong>}
+                  {(guide?.suggested || guide?.rangeLabel) && <strong>{guide.suggested ?? guide.rangeLabel}<span> reps</span></strong>}
                   {guide?.rirLabel && <span>{guide.rirLabel} RIR</span>}
                 </div>
                 {guide?.previous && <p>Last time · {guide.previous.label}</p>}
