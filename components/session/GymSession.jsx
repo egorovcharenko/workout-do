@@ -110,7 +110,7 @@ function RepPad({ exercise, set, log, active }) {
   }, [active, move, selected, log]);
 
   return <section className="gym-pad" ref={pad}>
-    <small aria-live="polite">Log reps · {active && <span className="gym-enter">Enter logs </span>} · {recapLoadLabel(exercise, set)} × {selected}</small>
+    <small aria-live="polite">Log reps · {active && <span className="gym-enter">Enter logs </span>}{recapLoadLabel(exercise, set)} × {selected}</small>
     <div className="gym-row">
       <button aria-label="Lower rep counts" disabled={selected === 1} onClick={() => move(-1)}>‹</button>
       {repOptions(set, center).map(n =>
