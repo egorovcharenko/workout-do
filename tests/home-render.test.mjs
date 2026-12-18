@@ -41,8 +41,9 @@ test('home keeps one primary workout, renders the remaining rotation, and suppor
   const h = homeHarness(); const html = h.html();
   assert.equal((html.match(/class="home-start"/g) || []).length, 1);
   assert.match(html, /Start Squat Focus/);
-  assert.match(html, /REP rack[\s\S]*Speediance[\s\S]*Decline bench/);
-  assert.match(html, /High · long bar/);
+  assert.match(html, /REP rack[\s\S]*Lat Pulldown[\s\S]*Decline bench/);
+  assert.match(html, /High pulley · long bar/);
+  assert.doesNotMatch(html, /data-station="cable">Speediance/);
   assert.doesNotMatch(html, /home-hero/);
   assert.ok(html.indexOf('class="home-start"') < html.indexOf('class="station-list"'), 'The start button is above the exercise list');
   assert.equal((html.match(/<a class="home-then-row"/g) || []).length, shared.MAIN_WORKOUTS.length, 'All workouts are listed');
