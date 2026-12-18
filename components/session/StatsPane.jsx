@@ -6,7 +6,7 @@ import { beltAdjustedRepScore, calcSet1RM, calcStoredSet1RM, decodeStageScore, i
 import { buildVolumeTrends, liveVolumeSession, volumeMetric } from "@/lib/exercise-volume";
 import { Sparkline } from "./Sparkline";
 import { effectiveExerciseWeight, effectiveStoredExerciseWeight } from "@/lib/legacy/cable-stack";
-import { isStoredBeltLoad, storedBeltLoad } from "@/lib/legacy/belt-load";
+import { isPlateLoadExercise, isStoredBeltLoad, storedBeltLoad } from "@/lib/legacy/belt-load";
 import { historicalSetLabel, historySetLoad } from "@/lib/legacy/history-set-display";
 import { buildExerciseSessionHistory, selectTopSet } from "@/lib/legacy/exercise-session-history";
 
@@ -214,7 +214,7 @@ function StatsPane({ exercise, history, statHistory, sessionId, sessionDate, sta
     const r = parseInt(s.reps) || 0;
     if (isRepsOnly) {
       const belt = exercise.beltLoad ? Math.max(0, Number(s.weight) || 0) : 0;
-      const score = belt > 0 ? beltAdjustedRepScore(r, belt) : r;
+      const score = belt > 0 && !isPlateLoadExercise(exercise.name) ? beltAdjustedRepScore(r, belt) : r;
       if (r > 0 && score > todayOrm) todayOrm = score;
       return;
     }

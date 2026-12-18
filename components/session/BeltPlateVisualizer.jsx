@@ -1,12 +1,28 @@
 "use client";
 
-import { BELT_PLATES, decomposeBeltLoad, removeBeltPlate } from "@/lib/legacy/plate-load";
+import { isPlateLoadExercise } from "@/lib/legacy/belt-load";
+import { BARBELL_PLATES, BELT_PLATES, decomposeBeltLoad, removeBeltPlate } from "@/lib/legacy/plate-load";
 import { adjustWeight } from "@/lib/legacy/weight-adjustment";
 import { PLATE_COLORS } from "./plateColors";
 import styles from "./BeltPlateVisualizer.module.css";
 
-function BeltPlateVisualizer({ weight, onWeightChange }) {
+function BeltPlateVisualizer({ exerciseName, weight, onWeightChange }) {
   const load = Number(weight) || 0;
+  if (isPlateLoadExercise(exerciseName)) {
+    return <div className={styles.belt} role="group" aria-label="Held plate in pounds">
+      <div className={styles.caption}>Hold one plate · lb</div>
+      <div className={styles.plates}>
+        {[0, ...BARBELL_PLATES.slice().reverse()].map(plate => (
+          <button key={plate} type="button" aria-pressed={load === plate}
+            aria-label={plate ? `Hold ${plate} lb plate` : "Bodyweight only"}
+            style={{ "--plate": PLATE_COLORS[plate]?.bg }}
+            onClick={() => onWeightChange(plate)}>
+            {plate || "BW"}
+          </button>
+        ))}
+      </div>
+    </div>;
+  }
   const loaded = decomposeBeltLoad(load);
   const step = (delta) => (
     <button type="button" disabled={!load && delta < 0}

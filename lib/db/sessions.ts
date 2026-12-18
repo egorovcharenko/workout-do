@@ -217,7 +217,7 @@ export async function get1RMHistory(uid: string): Promise<{
       // adding belt weight registers as progress even at the same rep count.
       if (isRepsOnlyExercise(set.exercise)) {
         const beltWeight = isStoredBeltLoad(set) ? storedBeltLoad(set) : 0;
-        push(ormRaw, key, beltWeight > 0 ? beltAdjustedRepScore(reps, beltWeight) : reps);
+        push(ormRaw, key, set.load_type === "belt" && beltWeight > 0 ? beltAdjustedRepScore(reps, beltWeight) : reps);
         if (beltWeight > 0) {
           push(wtRaw, key, beltWeight);
           volRaw.set(key, (volRaw.get(key) ?? 0) + beltWeight * reps);
@@ -293,7 +293,7 @@ export type SavePayload = {
     reps?: string | number;
     rir?: SetRow["rir"];
     weight_lb?: number | null;
-    load_type?: "belt" | null;
+    load_type?: "belt" | "plate" | null;
     bands_json?: string | null;
     grip?: string | null;
     logged_at?: string | null;

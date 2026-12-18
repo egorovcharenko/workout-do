@@ -11,7 +11,7 @@ export type SetRow = {
   reps: string | number | null;
   rir?: "0" | "1-2" | "3-4" | "5+" | null;
   weight_lb: number | null;
-  load_type?: "belt" | null;
+  load_type?: "belt" | "plate" | null;
   bands_json: string | null;
   grip: string | null;
   completed: number;
@@ -64,7 +64,7 @@ export type Settings = {
 // old /api/last-session and /api/exercise-hints returned.
 export type HintValue = {
   weight_lb: number | null;
-  load_type?: "belt" | null;
+  load_type?: "belt" | "plate" | null;
   reps: string | number | null;
   bands_json: string | null;
   grip: string | null;

@@ -53,3 +53,16 @@
 .belt button:active {
   background: #285151;
 }
+
+.caption {
+  margin-bottom: 6px;
+  color: #b7cbd5;
+  font-size: 13px;
+  text-align: center;
+}
+
+.plates button[aria-pressed="true"] {
+  color: #082321;
+  background: #78e6dc;
+  border-color: #78e6dc;
+}

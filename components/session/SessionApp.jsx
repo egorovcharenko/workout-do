@@ -30,7 +30,7 @@ import { StatsPane } from "./StatsPane";
 import { buildExerciseDurationHistory, estimateExerciseDurationMeta } from "@/lib/legacy/duration-estimates";
 import { mergeTemplateAndSavedSet, shouldKeepRemovedWarmup } from "@/lib/legacy/exercise-history";
 import { currentExerciseName, savedSetsForExercise } from "@/lib/legacy/exercise-renames";
-import { isBeltLoadExercise } from "@/lib/legacy/belt-load";
+import { supportsAddedLoad } from "@/lib/legacy/belt-load";
 import { warn } from "@/lib/log";
 import { regularToBlockWorkoutId, trainingBlockHints, resolveTrainingBlockSession } from "@/lib/training-block";
 import { applyProgramBuilder, parseProgramBuilder, programWorkouts as builderProgram } from "@/lib/program-builder";
@@ -257,7 +257,7 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
                   bandAddon: official ? !!official.bandAddon : false,
                   assist: isAssist,
                   repsOnly: official ? !!official.repsOnly : false,
-                  beltLoad: isBeltLoadExercise(name),
+                  beltLoad: supportsAddedLoad(name),
                   isBarbell: official?.equipment === "barbell",
                   equipment: official ? (official.equipment || null) : null,
                   sets: saved,

@@ -51,6 +51,7 @@ export function EquipmentControls({ exercise, set, totalWork, onPickWeight, onPi
 
       {exercise.beltLoad && (
         <BeltPlateVisualizer
+          exerciseName={exercise.name}
           weight={set.weight || 0}
           last={set.lastWeight ?? null}
           onWeightChange={onPickWeight}

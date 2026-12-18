@@ -150,3 +150,31 @@ test('new workout sets never inherit RIR from previous workout hints', () => {
   });
   assert.ok(exercises[0].sets.every(set => set.rir === null && !set.completed));
 });
+
+test('decline crunches save a single held plate and restore bodyweight separately', async () => {
+  const name = 'Decline Abs Crunches';
+  const utils = load('../lib/legacy/session-utils.js', {
+    './shared': shared, './belt-load': belt, './set-logging': logging,
+    './exercise-history': history, './exercise-renames': renames,
+  });
+  const persistence = load('../lib/legacy/session-persistence.js', {
+    './shared': shared, './belt-load': belt, './set-logging': logging, './exercise-renames': renames,
+    './session-utils': { safeJSON: JSON.parse },
+  }, { window: {} });
+  const { buildStoredWorkoutRecap } = await import('../lib/legacy/workout-recap.js');
+  const template = { exercises: [shared.findExerciseConfig(name)] };
+  const fresh = () => utils.flattenTemplate(template, {}, {});
+  const [exercise] = fresh();
+  assert.equal(exercise.beltLoad, true);
+  assert.equal(exercise.sets[0].weight, 0);
+  Object.assign(exercise.sets[0], { weight: 25, completed: true, reps: 12 });
+  Object.assign(exercise.sets[1], { weight: 0, completed: true, reps: 15 });
+  const payload = persistence.serializeForSave([exercise], 'Dips Focus', null, null, 120, '2026-12-18');
+  assert.deepEqual(plain(payload.sets.map(s => [s.weight_lb, s.load_type])), [[25,'plate'],[0,null]]);
+  const [restored] = persistence.hydrateToday(fresh(), payload.sets);
+  assert.deepEqual(plain(restored.sets.map(s => s.weight)), [25,0]);
+  assert.deepEqual(buildStoredWorkoutRecap(payload).exercises[0].groups.map(g => g.load), ['BW + 25 lb','BW']);
+  const [next] = utils.flattenTemplate(template, {}, { [name+'|working|1']: payload.sets[0] });
+  assert.equal(next.sets[0].weight, 0);
+  assert.equal(next.sets[0].lastWeight, 25);
+});

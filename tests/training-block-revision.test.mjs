@@ -52,7 +52,7 @@ test('the revised block preserves the audited full rotation without extra squat 
     ['Dips', [0,25,25,25]], ['Bayesian Cable Curl', [20,20,20]], ['Single-Arm Cable Rear Delt Fly', [15,15,15]],
     ['Cable Hammer Curls', [30,30,30]], ['Overhead Tricep Extension', [35,35,35]],
     ['Cable External Rotations', [0,0]], ['Cable Face Pulls', [20,20]], ['Dragon Flags', [null,null,null]],
-    ['Bench-Supported Cable Wrist Curls', [10,10]], ['Decline Abs Crunches', [null,null]],
+    ['Bench-Supported Cable Wrist Curls', [10,10]], ['Decline Abs Crunches', [0,0]],
   ]);
   assert.deepEqual(plain(work(flatten(getWorkout('strength-b')), 'Barbell RDL').map(s => s.weight)), [205,205,165]);
   assert.deepEqual(plain(work(flatten(getWorkout('strength-b')), 'Low Row').map(s => s.weight)), [65,65,60]);
