@@ -20,20 +20,24 @@ export function renderLatestWorkoutRecap(history, activeSessions = [], today = l
     const sets = groups.map(group => `<div class="result-set">
       <b>${escapeHtml(group.load)}</b> <span>×</span> <strong>${group.reps.join('·')}</strong>
     </div>`).join('');
-    return `<li class="result-row">
+    const monthly = renderRecapMonthlyChanges(strength, timeDomain);
+    return `<li class="latest-lift">
       <div class="workout-recap-details">
         <h3>${escapeHtml(name)}</h3>
-        ${sets || `<small>${warmupSets} warm-up ${warmupSets === 1 ? 'set' : 'sets'} only</small>`}
-        <div class="result-values">${renderRecapTrendMetrics(strength)}${renderVolumeMetric(volume)}</div>
+        <div class="logged-groups">${sets || `<small>${warmupSets} warm-up ${warmupSets === 1 ? 'set' : 'sets'} only</small>`}</div>
       </div>
-      <div class="workout-recap-trend">
-        ${renderRecap1rm(strength, timeDomain)}
-        ${renderRecapMonthlyChanges(strength, timeDomain)}
-        ${renderVolumeSparkline(volume, timeDomain)}
-      </div>
+      ${strength?.length ? `<div class="latest-series">
+        ${renderRecapTrendMetrics(strength)}
+        <div class="workout-recap-trend">${renderRecap1rm(strength, timeDomain)}</div>
+      </div>` : ''}
+      ${monthly ? `<div class="latest-series"><span class="latest-change">1RM change (lb)</span>${monthly}</div>` : ''}
+      ${volume?.length ? `<div class="latest-series">
+        ${renderVolumeMetric(volume)}
+        <div class="workout-recap-trend">${renderVolumeSparkline(volume, timeDomain)}</div>
+      </div>` : ''}
     </li>`;
   }).join('');
-  return `<article class="session-report" aria-label="Latest workout recap">
+  return `<article class="session-report latest-report" aria-label="Latest workout recap">
     <header>
       <div class="report-label">Latest workout <time datetime="${escapeHtml(session.date)}">${escapeHtml(recapDate(session.date))}</time></div>
       <h2>${escapeHtml(workoutDisplayName(session.workout_name))}</h2>
@@ -44,8 +48,8 @@ export function renderLatestWorkoutRecap(history, activeSessions = [], today = l
         <div><dt>Warm-ups</dt><dd>${recap.warmupSets}</dd></div>
       </dl>
     </header>
-    ${timeDomain ? `<div class="result-key">
-      <div><span>Est. 1RM</span><span>Max weight</span><span>Volume</span></div>
+    ${timeDomain ? `<div class="latest-series latest-axis">
+      <span>Workout trends</span>
       ${renderRecapTimeHeader(timeDomain)}
     </div>` : ''}
     <ol>${rows}</ol>

@@ -332,3 +332,43 @@
   .completed-report .result-values {display:none}
   .completed-report .workout-recap-details {align-self:center}
 }
+
+/* Home recap: each metric lines up with its own chart. */
+.latest-report {padding:14px;color:#edf5fa}
+.latest-report h2 {font-weight:720;font-size:25px;margin:6px 0 12px}
+.latest-report dl {padding:6px 0;margin-bottom:10px}
+.latest-report dd {font-size:18px;line-height:1.2}
+.latest-report dt {font-size:11px}
+.latest-lift {border-top:1px solid #304149;padding:10px 0 8px}
+.latest-lift:last-child {padding-bottom:0}
+.latest-report .workout-recap-details {display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-bottom:5px}
+.latest-lift h3 {font-size:15px;line-height:1.2;font-weight:680;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.latest-lift .result-set {font:600 14px/1.25 var(--suite-font-sans);font-variant-numeric:tabular-nums}
+.latest-lift .result-set span {margin:0}
+.latest-series {display:grid;grid-template-columns:clamp(145px,34%,184px) minmax(0,1fr);align-items:center;gap:14px}
+.latest-axis {padding:2px 0 7px;color:#adc1ca;font-size:12px;font-weight:600}
+.latest-axis .recap-month-grid {text-align:center}
+.latest-axis .recap-month-name {font-size:12px}
+.latest-axis small {display:none}
+.latest-lift .recap-1rm-label {font:600 12px/1.4 var(--suite-font-sans)}
+.latest-lift .recap-1rm-label>span {font-size:11px}
+.latest-lift .recap-1rm-label strong {font-size:14px;color:inherit}
+.latest-lift .recap-1rm-label small {font-size:10px;color:#b0c5d0}
+.latest-lift .recap-volume-metric {margin:0;color:#d7a6ff}
+.latest-lift .recap-1rm {height:44px;min-height:0}
+.latest-lift .recap-volume {height:28px;margin:0}
+.latest-change {font-size:12px;color:#b7cbd5}
+.latest-lift .recap-month-summary {margin:1px 0}
+.latest-lift .recap-month-value {font-size:12px;line-height:1.2}
+.latest-lift .recap-month-track {margin:0}
+.latest-lift .recap-month-track i {opacity:.95}
+@container (max-width:405px) {
+  .latest-series {grid-template-columns:119px minmax(0,1fr);gap:9px}
+  .latest-lift .recap-1rm-label {gap:2px}
+  .latest-lift .recap-1rm-label>span {font-size:10px}
+  .latest-lift .recap-1rm-label strong {font-size:12px}
+  .latest-lift .recap-1rm-label small {font-size:9px}
+  .latest-lift .recap-volume-metric small {display:block;text-align:right}
+  .latest-lift .recap-month-value {font-size:10px}
+  .latest-lift .workout-recap-details {display:grid}
+}

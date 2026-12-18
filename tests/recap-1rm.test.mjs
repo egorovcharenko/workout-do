@@ -69,6 +69,8 @@ test('all-time recap trend uses the best working set per workout and replaces cu
   const html = renderLatestWorkoutRecap([old,previous,current],[],'2026-09-18');
   assert.match(html,/Estimated 1RM across 2 workouts, latest 180 lb/,'The recap chart shows only the last 3 months');
   assert.match(html,/1RM EST/);
+  assert.match(html,/1RM change \(lb\)<\/span><div class="recap-month-summary"/);
+  assert.match(html,/recap-volume-metric[\s\S]*Working-set volume history/);
 });
 
 test('live and stored charts agree, including legacy cable totals and current loads', () => {
