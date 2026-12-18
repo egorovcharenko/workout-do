@@ -9,7 +9,7 @@ import { cableMode } from "../lib/legacy/cable-stack.js";
 test("home stations remain distinct from weight controls", () => {
   const kind = name => equipmentKind({ name });
   for (const name of ["Barbell Back Squat", "Standing Overhead Press", "Dips", "Pull-Ups"]) assert.equal(kind(name), "barbell");
-  for (const name of ["Lat Pulldown", "Neutral-Grip Lat Pulldown", "Low Row", "Dumbbell Hammer Curls", "Incline DB Curls", "Bench-Supported Dumbbell Wrist Curls"]) assert.equal(kind(name), "cable");
+  for (const name of ["Lat Pulldown", "Dumbbell Hammer Curls", "Incline DB Curls", "Bench-Supported Dumbbell Wrist Curls"]) assert.equal(kind(name), "cable");
   assert.equal(kind("Dragon Fly Progression"), "bench");
   assert.equal(kind("Decline Abs Crunches"), "decline");
   assert.equal(equipmentKind(null), null);
@@ -43,4 +43,13 @@ test("Dragon Flags reopen completed sets without the old stage", () => {
   assert.equal(restored.saveExerciseName, name);
   assert.equal(exerciseLibrary().get(name).repsOnly, true);
   assert.equal(exerciseLibrary().get(name).stages, undefined);
+});
+
+test("REP rack cable pulls use rack setup cues even on saved cable exercises", () => {
+  for (const [name, cue] of [["Neutral-Grip Lat Pulldown", "High pulley · neutral grip"], ["Low Row", "Low pulley"]]) {
+    const exercise = { name, equipment: "cable" };
+    assert.equal(equipmentKind(exercise), "barbell");
+    assert.equal(setupFor(exercise), cue);
+  }
+  assert.equal(equipmentKind({ name: "Lat Pulldown" }), "cable");
 });
