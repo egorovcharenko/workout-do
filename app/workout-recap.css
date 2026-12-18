@@ -345,30 +345,25 @@
 .latest-lift h3 {font-size:15px;line-height:1.2;font-weight:680;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
 .latest-lift .result-set {font:600 14px/1.25 var(--suite-font-sans);font-variant-numeric:tabular-nums}
 .latest-lift .result-set span {margin:0}
-.latest-series {display:grid;grid-template-columns:clamp(145px,34%,184px) minmax(0,1fr);align-items:center;gap:14px}
-.latest-axis {padding:2px 0 7px;color:#adc1ca;font-size:12px;font-weight:600}
-.latest-axis .recap-month-grid {text-align:center}
-.latest-axis .recap-month-name {font-size:12px}
-.latest-axis small {display:none}
-.latest-lift .recap-1rm-label {font:600 12px/1.4 var(--suite-font-sans)}
-.latest-lift .recap-1rm-label>span {font-size:11px}
-.latest-lift .recap-1rm-label strong {font-size:14px;color:inherit}
-.latest-lift .recap-1rm-label small {font-size:10px;color:#b0c5d0}
-.latest-lift .recap-volume-metric {margin:0;color:#d7a6ff}
-.latest-lift .recap-1rm {height:44px;min-height:0}
-.latest-lift .recap-volume {height:28px;margin:0}
-.latest-change {font-size:12px;color:#b7cbd5}
-.latest-lift .recap-month-summary {margin:1px 0}
-.latest-lift .recap-month-value {font-size:12px;line-height:1.2}
-.latest-lift .recap-month-track {margin:0}
-.latest-lift .recap-month-track i {opacity:.95}
-@container (max-width:405px) {
-  .latest-series {grid-template-columns:119px minmax(0,1fr);gap:9px}
-  .latest-lift .recap-1rm-label {gap:2px}
-  .latest-lift .recap-1rm-label>span {font-size:10px}
-  .latest-lift .recap-1rm-label strong {font-size:12px}
-  .latest-lift .recap-1rm-label small {font-size:9px}
-  .latest-lift .recap-volume-metric small {display:block;text-align:right}
-  .latest-lift .recap-month-value {font-size:10px}
+.latest-axis {display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#a8bdc7;font-size:12px;padding-bottom:7px}
+.latest-series {
+  display:grid;grid-template-columns:112px 57px minmax(0,1fr) 57px 58px;
+  gap:8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;text-align:right;
+}
+.latest-series.estimate {color:var(--blue)}
+.latest-series.weight {color:var(--gold)}
+.latest-series.volume {color:#d7a6ff}
+.latest-series svg {overflow:visible;pointer-events:none}
+.spark-label {text-align:left;font-weight:600;line-height:1.15}
+.spark-label small {color:var(--soft);font-size:10px;font-weight:450}
+.spark-start,.spark-delta {color:#aec1cb;font-size:12px}
+.spark-delta.gain {color:#6ee7b7}
+.spark-delta.loss {color:#fca5a5}
+.latest-series strong {color:#eff6fb;font-size:14px}
+@container (max-width:455px) {
+  .latest-series {grid-template-columns:78px 45px minmax(0,1fr) 46px 48px;gap:5px;font-size:11px}
+  .latest-series strong {font-size:12px}
+  .spark-start,.spark-delta,.latest-axis {font-size:10px}
+  .spark-label small {display:block}
   .latest-lift .workout-recap-details {display:grid}
 }

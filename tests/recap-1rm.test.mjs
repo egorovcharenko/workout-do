@@ -68,9 +68,10 @@ test('all-time recap trend uses the best working set per workout and replaces cu
   assert.equal(JSON.stringify({history,current}),before);
   const html = renderLatestWorkoutRecap([old,previous,current],[],'2026-09-18');
   assert.match(html,/Estimated 1RM across 2 workouts, latest 180 lb/,'The recap chart shows only the last 3 months');
-  assert.match(html,/1RM EST/);
-  assert.match(html,/1RM change \(lb\)<\/span><div class="recap-month-summary"/);
-  assert.match(html,/recap-volume-metric[\s\S]*Working-set volume history/);
+  assert.match(html,/Max weight across 2 workouts/);
+  assert.match(html,/Volume across 2 workouts/);
+  assert.match(html,/gain">\+0.7%/);
+  assert.doesNotMatch(html,/data-chart-points|<title|tabindex|recap-month|<table|onmouse|onclick/);
 });
 
 test('live and stored charts agree, including legacy cable totals and current loads', () => {
@@ -141,9 +142,9 @@ test('pull-up trends use a shared bodyweight baseline and only typed belt loads 
   assert.deepEqual(points.map(p=>p.maxWeight),[165,165,190]);
   const html = renderLatestWorkoutRecap([old,previous,current],[],'2026-09-18',{bodyweightLb:165});
   assert.match(html,/latest 221.7 lb/);
-  assert.match(html,/maximum working-set weight 190 lb/);
+  assert.match(html,/Max weight across 3 workouts, latest 190 lb/);
   assert.match(html,/current bodyweight 165 lb/);
-  assert.match(html,/MAX WT/);
+  assert.match(html,/spark-label">Max weight/);
 });
 
 test('live pull-up recap agrees with saved rows and filters assistance and skipped sets', () => {
@@ -201,9 +202,13 @@ test('home recap shares its timeline across exercises with different history len
   const old = session('old','2026-05-01',[row(145,6)]);
   const current = session('now','2026-09-19',[row(150,6),row(30,10,{exercise:other})]);
   const html = renderLatestWorkoutRecap([old,current],[],'2026-09-19');
-  const xs = [...html.matchAll(/<circle cx="([0-9.]+)%"[^>]*><title>2026-09-19:/g)].map(m=>m[1]);
-  assert.equal(xs.length,4);
-  assert.equal(new Set(xs).size,1);
+  assert.equal((html.match(/Estimated 1RM across 1 workout/g)||[]).length,2);
+  assert.doesNotMatch(html, /<path|NaN/);
+  assert.match(html,/First log/);
+  const recent = session('recent','2026-09-01',[row(145,6)]);
+  const mixed = renderLatestWorkoutRecap([recent,current],[],'2026-09-19');
+  assert.equal((mixed.match(/<circle cx="100.000%"/g)||[]).length, 6);
+  assert.equal((mixed.match(/<circle cx="0.000%"/g)||[]).length, 3);
 });
 
 
@@ -225,8 +230,8 @@ test('dips trends use total load and share live/stored semantics without countin
   assert.equal(JSON.stringify([old,assisted,current]),before);
   const html = renderLatestWorkoutRecap([old,current],[],'2026-09-19',{bodyweightLb:165});
   assert.match(html,/latest 259.7 lb/);
-  assert.equal((html.match(/Shared chart timeline/g)||[]).length,1);
-  assert.match(html,/workout-recap-details[\s\S]*recap-trend-metrics[\s\S]*workout-recap-trend/);
+  assert.equal((html.match(/Change from first log shown/g)||[]).length,1);
+  assert.match(html,/workout-recap-details[\s\S]*latest-series estimate[\s\S]*latest-series weight/);
   assert.doesNotMatch(renderRecap1rm(points),/recap-1rm-label/);
   assert.doesNotMatch(renderRecapMonthlyChanges(points),/recap-month-name/);
 });

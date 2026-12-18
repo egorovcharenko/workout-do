@@ -62,7 +62,7 @@ test('recap volume stays on the shared timeline, has inspectable points, and nev
   assert.equal(renderVolumeMetric([{date:'2026-10-08',value:200,unit:'<script>'}]),'');
   const saved = session('done','2026-10-08',[row(150,6),row(145,8)],{workout_name:'Strength A'});
   const recap = renderLatestWorkoutRecap([saved],[],'2026-10-08');
-  assert.match(recap,/Working-set volume history/);
+  assert.match(recap,/Volume across 1 workout/);
   assert.match(recap,/2,060/);
   assert.match(recap,/Estimated 1RM/);
 });
