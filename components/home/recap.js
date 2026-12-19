@@ -1,5 +1,6 @@
 import { buildVolumeTrends } from "../../lib/exercise-volume.js";
-import { workoutDisplayName } from "../../lib/legacy/shared.js";
+import { TRAINING_BLOCK_ROTATION } from "../../lib/training-block.js";
+import { MAIN_WORKOUTS, workoutDisplayName } from "../../lib/legacy/shared.js";
 import { buildRecap1rmTrends, limitTrendsToRecentMonths } from "../../lib/legacy/recap-1rm.js";
 import { buildStoredWorkoutRecap, latestCompletedWorkout, recapDate, recapDuration } from '../../lib/legacy/workout-recap.js';
 import { localDate } from '../../lib/legacy/shared.js';
@@ -11,7 +12,51 @@ const shortDate = timestamp => new Date(timestamp).toLocaleDateString('en-US', {
   month: 'short', day: 'numeric', timeZone: 'UTC',
 });
 
-const MAX_GAP_MS = 3 * 24 * 60 * 60 * 1000;
+const DAY_MS = 86400000;
+
+// Use the actual sequence of program workouts, including days when this
+// particular lift wasn't trained. An imported workout cannot fill a rest gap.
+function rotationLinks(history) {
+  const rotation = TRAINING_BLOCK_ROTATION.filter(Boolean);
+  const slots = new Map(MAIN_WORKOUTS.map(w => [w.name, rotation.indexOf(w.id)]));
+  const days = new Map();
+  for (const s of history) {
+    if (!slots.has(s.workout_name) || !s.sets?.some(set => set.set_type === 'working'
+      && !set.userSkipped && set.completed !== false && Number(set.reps) > 0)) continue;
+    const day = Date.parse(s.date) / DAY_MS;
+    if (!Number.isFinite(day)) continue;
+    if (!days.has(day)) days.set(day, new Set());
+    days.get(day).add(slots.get(s.workout_name));
+  }
+
+  return (from, to) => {
+    const start = Date.parse(from) / DAY_MS, end = Date.parse(to) / DAY_MS;
+    const gap = end - start;
+    if (gap <= 1) return true;
+    if (gap > TRAINING_BLOCK_ROTATION.length) return false;
+    // Keep the short-gap rule where the log cannot establish a sequence.
+    if (!days.has(start) || !days.has(end)) return gap <= 3;
+    for (const first of days.get(start)) {
+      let slot = first, last = start, steps = 0;
+      for (let day = start + 1; day <= end; day++) {
+        if (!days.has(day)) continue;
+        const next = (slot + 1) % rotation.length;
+        if (!days.get(day).has(next)) break;
+        if (day - last > 2) return false;
+        slot = next;
+        last = day;
+        steps++;
+      }
+      if (last === end) {
+        const a = TRAINING_BLOCK_ROTATION.indexOf(rotation[first]);
+        const b = TRAINING_BLOCK_ROTATION.indexOf(rotation[slot]);
+        const scheduled = b > a ? b - a : TRAINING_BLOCK_ROTATION.length + b - a;
+        if (steps <= rotation.length && gap <= scheduled) return true;
+      } else if (!steps && gap <= 3 && days.get(end).has(first)) return true;
+    }
+    return false;
+  };
+}
 
 // Share calendar positions across lifts, with a separate vertical scale per metric.
 function sparkline(points, field, label, unit, tone, domain) {
@@ -26,7 +71,7 @@ function sparkline(points, field, label, unit, tone, domain) {
     y: 16 - (values[i] - (min + max) / 2) * 24 / range,
   }));
   const path = coords.map(({x, y}, i) => {
-    const connect = i > 0 && Date.parse(data[i].date) - Date.parse(data[i - 1].date) <= MAX_GAP_MS;
+    const connect = i > 0 && domain.connect(data[i - 1].date, data[i].date);
     return (connect ? 'L' : 'M') + x.toFixed(3) + ',' + y.toFixed(2);
   }).join(' ');
   const change = Math.round((last / first - 1) * 1000) / 10;
@@ -58,7 +103,7 @@ export function renderLatestWorkoutRecap(history, activeSessions = [], today = l
     ...options, exerciseNames: recap.exercises.map(exercise => exercise.name),
   }));
   const dates = [...Object.values(trends), ...Object.values(volumes)].flat().map(p => p.date).sort();
-  const domain = dates.length ? { start: Date.parse(dates[0]), end: Date.parse(dates.at(-1)) } : null;
+  const domain = dates.length ? { connect: rotationLinks(saved), start: Date.parse(dates[0]), end: Date.parse(dates.at(-1)) } : null;
   const rows = recap.exercises.map(({ name, groups, warmupSets }) => {
     const strength = trends[name];
     const volume = volumes[name];

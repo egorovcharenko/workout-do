@@ -273,3 +273,20 @@ test('Home sparklines connect three-day gaps, break at four days and resume afte
   for (const [, path] of paths) assert.deepEqual(path.match(/[ML]/g), ['M','L','M','L']);
   assert.equal((html.match(/<circle /g) || []).length, 12);
 });
+
+test('Home links normal rotations but stops across extra rest or missing workouts', () => {
+  const names = ['Strength Accessories 2', 'Strength A', 'Strength Accessories 1', 'Strength B', 'Strength Accessories 2'];
+  function paths(days, override = {}) {
+    const history = days.map((day, i) => session(String(i), '2026-' + day,
+      [row(30, 10, { exercise: i === 0 || i === days.length - 1 ? 'Cable Chest Fly' : 'Low Row' })],
+      { workout_name: override[i] || names[i] }));
+    const html = renderLatestWorkoutRecap(history.reverse(), [], history[0].date);
+    return [...html.matchAll(/<path d="([^"]+)"/g)].map(m => m[1].match(/[ML]/g).join(''));
+  }
+  const normal = ['10-31','11-01','11-03','11-04','11-06'];
+  assert.deepEqual(paths(normal), ['ML','ML','ML']);
+  assert.deepEqual(paths(['11-06','11-08','11-09','11-12','11-13']), ['MM','MM','MM']);
+  assert.deepEqual(paths(normal, { 2: 'Speediance · Other' }), ['MM','MM','MM']);
+  assert.deepEqual(paths(['11-06','11-09']), ['MM','MM','MM']);
+  assert.deepEqual(paths(['11-06','11-08']), ['ML','ML','ML']);
+});
