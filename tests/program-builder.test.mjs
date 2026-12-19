@@ -198,3 +198,17 @@ test('manual weights survive editing, including zero added load', () => {
   const [saved] = applyProgramBuilder([acc1], { workouts: { [acc1.id]: { exercises: entries } } });
   assert.deepEqual(workoutEntries(saved).find(e => e.name === 'Dips').weights, dips.weights);
 });
+
+test('staging a rotation preserves the open session across reloads and later edits', () => {
+  const original = JSON.stringify({ workouts: { [a.id]: { name: 'First' } } });
+  const next = JSON.stringify({ workouts: { [a.id]: { name: 'Second' } } });
+  const settings = { program_builder: original, program_next: JSON.stringify({ protectedId: 'open', original, next }) };
+  assert.equal(programWorkouts(settings, { id: 'open' })[0].displayName, 'First');
+  assert.equal(programWorkouts(settings)[0].displayName, 'Second');
+  assert.equal(programWorkouts(settings, { id: 'other' })[0].displayName, 'Second');
+  assert.equal(settings.program_builder, original);
+  settings.program_builder = JSON.stringify({ workouts: { [a.id]: { name: 'Edited' } } });
+  assert.equal(programWorkouts(settings)[0].displayName, 'Edited');
+  assert.equal(programWorkouts(settings, { id: 'open' })[0].displayName, 'First');
+  programWorkouts({});
+});

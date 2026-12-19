@@ -33,7 +33,7 @@ import { currentExerciseName, savedSetsForExercise } from "@/lib/legacy/exercise
 import { supportsAddedLoad } from "@/lib/legacy/belt-load";
 import { warn } from "@/lib/log";
 import { regularToBlockWorkoutId, trainingBlockHints, resolveTrainingBlockSession } from "@/lib/training-block";
-import { applyProgramBuilder, parseProgramBuilder, programWorkouts as builderProgram } from "@/lib/program-builder";
+import { applyProgramBuilder, parseProgramBuilder, programSettings, programWorkouts as builderProgram } from "@/lib/program-builder";
 import { mainProgramContext } from "@/lib/main-program";
 import { withRepGuidance } from "@/lib/legacy/rep-guidance";
 import { latestLoggedSet } from "@/lib/legacy/set-rir";
@@ -94,7 +94,7 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
         const allHistory = results[3].status === "fulfilled" ? results[3].value || [] : [];
         setHistory(allHistory);
         setStatHistory(results[4].status === "fulfilled" ? results[4].value || {} : {});
-        const settings = results[0].status === "fulfilled" ? results[0].value : null;
+        const settings = results[0].status === "fulfilled" ? programSettings(results[0].value, today?.id) : null;
         if (!settings || results[1].status !== "fulfilled") {
           throw new Error("Your program or active workout could not be loaded. Reload to try again.");
         }
@@ -123,7 +123,7 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
         }
         setSessionWorkout(workout);
         setSessionBlock(blockContext);
-        const menu = builderProgram(settings);
+        const menu = builderProgram(settings, today);
         setProgramWorkouts(menu.some(w => w.id === workout.id) ? menu : [workout, ...menu]);
         // Deload status is frozen per session: an existing today-session's
         // saved state wins over the current toggle, so flipping the toggle at

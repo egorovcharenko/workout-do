@@ -11,6 +11,7 @@ import {
   PROGRAM_BUILDER_KEY, addExercise, libraryNames, moveExercise, removeExercise,
   renameWorkout, renderProgram, resetWorkout, updateExercise,
 } from "./program-edit.mjs";
+import { programSettings } from "../lib/program-builder.js";
 import { store } from "./settings-store.mjs";
 
 const PREV_KEY = "program_builder_prev";
@@ -66,11 +67,11 @@ async function call(name, args = {}) {
   }
   const db = await store();
   if (name === "program_show") {
-    const settings = await db.getSettings();
+    const settings = programSettings(await db.getSettings());
     return { source: db.describe(), ...renderProgram(settings) };
   }
   if (name === "program_undo") {
-    const settings = await db.getSettings();
+    const settings = programSettings(await db.getSettings());
     const previous = settings[PREV_KEY];
     if (!previous) throw new Error("Nothing to undo: this server has not changed the program yet.");
     await db.saveSettings({ [PROGRAM_BUILDER_KEY]: previous, [PREV_KEY]: settings[PROGRAM_BUILDER_KEY] || NO_EDITS });
@@ -79,7 +80,7 @@ async function call(name, args = {}) {
   const spec = MUTATIONS[name];
   if (!spec) throw new Error(`Unknown tool: ${name}`);
   for (const key of spec.required) if (args[key] == null) throw new Error(`${name} needs "${key}".`);
-  const settings = await db.getSettings();
+  const settings = programSettings(await db.getSettings());
   const { saved, workout, summary } = spec.fn(settings, args);
   const value = JSON.stringify(saved);
   await db.saveSettings({ [PROGRAM_BUILDER_KEY]: value, [PREV_KEY]: settings[PROGRAM_BUILDER_KEY] || NO_EDITS });

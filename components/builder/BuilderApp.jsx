@@ -9,7 +9,7 @@ import { api } from "@/lib/db/api";
 import { MAIN_WORKOUTS, estimateTemplateWorkoutDuration, workoutDisplayName } from "@/lib/legacy/shared";
 import {
   DEFAULT_SUPERSET_TRANSITION, PROGRAM_BUILDER_KEY, PROGRAM_BUILDER_VERSION, applyProgramBuilder, exerciseLibrary, migrateSavedWorkoutExercises, normalizeEntry, normalizeSupersets, registerExerciseAliases,
-  parseProgramBuilder, plannedWeeklyMuscleSets, workoutEntries,
+  parseProgramBuilder, programSettings, plannedWeeklyMuscleSets, workoutEntries,
 } from "@/lib/program-builder";
 import { baseExerciseName, variantName } from "@/lib/exercise-aliases";
 
@@ -23,6 +23,7 @@ function initialDraft(settings) {
   const saved = parsed?.workouts || {};
   const base = defaults();
   for (const id of Object.keys(base)) {
+    if (saved[id]?.fixedSets) base[id].fixedSets = true;
     if (saved[id]?.name) base[id].name = saved[id].name;
     if (Array.isArray(saved[id]?.exercises)) {
       // Pre-version-2 lists are shown with the appended exercises already in
@@ -44,7 +45,7 @@ function toSaved(draft, aliases = {}) {
   const base = defaults();
   const workouts = {};
   for (const [id, w] of Object.entries(draft)) {
-    const edit = {};
+    const edit = w.fixedSets ? { fixedSets: true } : {};
     const name = w.name.trim();
     if (name && name !== base[id].name) edit.name = name;
     if (JSON.stringify(w.exercises) !== JSON.stringify(base[id].exercises)) edit.exercises = w.exercises;
@@ -244,7 +245,8 @@ export default function BuilderApp() {
   const library = useMemo(() => { registerExerciseAliases(aliases); return exerciseLibrary(); }, [aliases]);
 
   useEffect(() => {
-    api.settings().then(settings => {
+    api.settings().then(raw => {
+      const settings = programSettings(raw);
       window.USER_SETTINGS = settings;
       const d = initialDraft(settings);
       const savedAliases = parseProgramBuilder(settings)?.aliases || {};

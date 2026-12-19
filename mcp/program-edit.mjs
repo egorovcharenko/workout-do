@@ -22,6 +22,7 @@ export function draftFromSettings(settings) {
   const base = defaults();
   for (const id of Object.keys(base)) {
     const edit = saved?.workouts?.[id];
+    if (edit?.fixedSets) base[id].fixedSets = true;
     if (edit?.name) base[id].name = edit.name;
     if (Array.isArray(edit?.exercises)) {
       const entries = normalizeSupersets(edit.exercises.map(entry => ({ ...normalizeEntry(entry), superset: null })));
@@ -41,7 +42,7 @@ export function toSaved(draft, aliases = {}) {
   const base = defaults();
   const workouts = {};
   for (const [id, workout] of Object.entries(draft)) {
-    const edit = {};
+    const edit = workout.fixedSets ? { fixedSets: true } : {};
     const name = String(workout.name || "").trim();
     if (name && name !== base[id].name) edit.name = name;
     if (JSON.stringify(workout.exercises) !== JSON.stringify(base[id].exercises)) edit.exercises = workout.exercises;

@@ -450,7 +450,7 @@ function renderHome() {
   };
 
   const activeSess = state._activeSessions && state._activeSessions[0];
-  const program = programWorkouts(window.USER_SETTINGS);
+  const program = programWorkouts(window.USER_SETTINGS, activeSess);
   const nextWorkoutId = nextProgramWorkout(state.history || [], programWorkoutNames);
   const nextW = program.find(w => w.id === nextWorkoutId) || program[0];
 

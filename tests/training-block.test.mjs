@@ -213,3 +213,16 @@ test('a fourth completed shrug stays in history without extending the next worko
   const exercises = utils.flattenTemplate(program.find(w => w.id === id), {}, { __counts: { [name]: 4 } });
   assert.deepEqual(plain(workSets(exercises, name).map(s => s.weight)), entry.weights);
 });
+
+test('fixed rotations ignore extra historical sets and use dual-handle and ankle-strap loads', () => {
+  const names = ['Pull-Ups', 'Chest-Supported Cable Row', 'Standing Cable Leg Curl', 'Dual-Handle Bulgarian Split Squat'];
+  const exercises = names.map(name => ({ name, sets: Array(3).fill([8,12]), warmups: [], rest: 90, weights: [15,15,15] }));
+  const [day] = programWorkouts({ program_builder: { version: 2, workouts: { 'strength-a': { fixedSets: true, exercises } } } });
+  const result = utils.flattenTemplate(day, {}, { __counts: Object.fromEntries(names.map(n => [n, 5])) });
+  for (const name of names) assert.equal(workSets(result, name).length, 3);
+  for (const name of names.slice(1)) {
+    assert.equal(result.find(e => e.name === name).equipment, 'cable');
+    assert.equal(cableStackModule.cableMode(name), 'side');
+    assert.equal(cableStackModule.effectiveExerciseWeight(name, 15), name === names[2] ? 15 : 30);
+  }
+});
