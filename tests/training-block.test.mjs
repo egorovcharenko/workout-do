@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { programWorkouts } from '../lib/program-builder.js';
 import * as block from '../lib/training-block.js';
 import * as sharedModule from '../lib/legacy/shared.js';
 const shared = { ...sharedModule, BLOCK_WORKOUTS: sharedModule.LEGACY_BLOCK_WORKOUTS };
@@ -190,4 +191,16 @@ test('main-program rests: 120 s barbell lifts, 90 s other compounds, 75 s isolat
   for (const name of ['Barbell Back Squat', 'Barbell Bench Press', 'Barbell RDL', 'Standing Overhead Press', 'Incline Barbell Press']) assert.equal(rests[name], 120, name);
   for (const name of ['Pull-Ups', 'Dips', 'Low Row', 'Lat Pulldown', 'Neutral-Grip Lat Pulldown', 'Barbell Shrugs']) assert.equal(rests[name], 90, name);
   for (const name of ['Bayesian Cable Curl', 'Incline Cable Curls', 'Calf Raises', 'Dragon Flags']) assert.equal(rests[name], 75, name);
+});
+
+test('pushdowns follow the saved prescription even after four logged sets', () => {
+  const name = 'Cable Tricep Pushdowns';
+  const id = 'strength-accessories-2';
+  const hints = { __counts: { [name]: 4 } };
+  for (const count of [3, 2]) {
+    const entry = { name, sets: Array(count).fill([5, 12]), weights: Array(count).fill(55), warmups: [], rest: 75 };
+    const program = programWorkouts({ program_builder: { version: 2, workouts: { [id]: { exercises: [entry] } } } });
+    const exercises = utils.flattenTemplate(program.find(w => w.id === id), {}, hints);
+    assert.equal(exercises.find(ex => ex.name === name).sets.length, count);
+  }
 });
