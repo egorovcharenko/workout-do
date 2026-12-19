@@ -7,13 +7,15 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { onAuthStateChanged, type User } from "firebase/auth";
+import { getRedirectResult, onAuthStateChanged, type User } from "firebase/auth";
+import { signInMessage } from "./auth-actions";
 import { auth } from "./client";
 import { error as logError, log, warn } from "@/lib/log";
 
 type AuthState = {
   user: User | null;
   loading: boolean;
+  signInError?: string;
 };
 
 const Ctx = createContext<AuthState>({ user: null, loading: true });
@@ -28,20 +30,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, 8000);
 
     let cancelled = false;
+    const client = auth();
+    void getRedirectResult(client).catch(reason => {
+      if (!cancelled) setState(prev => ({ ...prev, signInError: signInMessage(reason) }));
+    });
     const unsub = onAuthStateChanged(
-      auth(),
+      client,
       (user) => {
         clearTimeout(stuckTimer);
         log("auth", user ? "signed in" : "signed out", {
           uid: user?.uid,
           email: user?.email,
         });
-        if (!cancelled) setState({ user, loading: false });
+        if (!cancelled) setState(prev => ({ user, loading: false, signInError: user ? undefined : prev.signInError }));
       },
       (e) => {
         clearTimeout(stuckTimer);
         logError("auth", "auth-state subscription failed", e);
-        if (!cancelled) setState({ user: null, loading: false });
+        if (!cancelled) setState({ user: null, loading: false, signInError: signInMessage(e) });
       },
     );
     return () => {

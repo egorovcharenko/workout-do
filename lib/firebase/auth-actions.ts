@@ -11,32 +11,35 @@ import { error, log, warn } from "@/lib/log";
 const REDIRECT_FALLBACK_CODES = new Set([
   "auth/popup-blocked",
   "auth/operation-not-supported-in-this-environment",
-  "auth/cancelled-popup-request",
-  "auth/web-storage-unsupported",
 ]);
 
-export async function signInWithGoogle() {
+export function signInMessage(reason: unknown) {
+  switch ((reason as { code?: string })?.code) {
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "Sign-in was canceled. Try again or continue in this tab.";
+    case "auth/network-request-failed":
+      return "Couldn’t reach Google. Check your connection and try again.";
+    case "auth/web-storage-unsupported":
+      return "Allow site storage in your browser, then try again.";
+    case "auth/unauthorized-domain":
+      return "Google sign-in isn’t enabled for this domain.";
+    default:
+      return "Sign-in didn’t finish. Please try again.";
+  }
+}
+
+export async function signInWithGoogle(sameTab = false) {
   const provider = new GoogleAuthProvider();
-  log("auth", "signInWithGoogle: opening popup");
+  const client = auth();
+  if (sameTab) return signInWithRedirect(client, provider);
   try {
-    const credential = await signInWithPopup(auth(), provider);
-    log("auth", "signInWithGoogle: signed in", {
-      uid: credential.user.uid,
-      email: credential.user.email,
-    });
+    await signInWithPopup(client, provider);
   } catch (e: unknown) {
     const code = (e as { code?: string })?.code;
-    if (code === "auth/popup-closed-by-user") {
-      log("auth", "signInWithGoogle: popup closed by user");
-      return;
-    }
-    if (REDIRECT_FALLBACK_CODES.has(code || "")) {
-      warn("auth", "signInWithGoogle: popup unavailable — falling back to redirect", code);
-      await signInWithRedirect(auth(), provider);
-      return;
-    }
-    error("auth", "signInWithGoogle: failed", e);
-    throw e;
+    if (!REDIRECT_FALLBACK_CODES.has(code || "")) throw e;
+    warn("auth", "Popup unavailable, continuing in this tab", code);
+    await signInWithRedirect(client, provider);
   }
 }
 
