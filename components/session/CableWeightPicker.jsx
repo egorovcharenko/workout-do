@@ -58,7 +58,8 @@ function CableWeightPicker({ exerciseName, value, onPick, compact = false }) {
     pickWeight(weight + delta);
   };
 
-  const sidesLabel = barbell ? "barbell" : "single side";
+  // Shrugs retain the combined weight in Workouts, including past sessions.
+  const sidesLabel = exerciseName === "Cable Shrugs" ? "total" : barbell ? "barbell" : "single side";
 
   return (
     <section className={`${styles.selector}${compact ? ` ${styles.compact}` : ""}`}>

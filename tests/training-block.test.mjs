@@ -204,3 +204,12 @@ test('pushdowns follow the saved prescription even after four logged sets', () =
     assert.equal(exercises.find(ex => ex.name === name).sets.length, count);
   }
 });
+
+test('a fourth completed shrug stays in history without extending the next workout', () => {
+  const name = 'Cable Shrugs';
+  const id = 'strength-accessories-2';
+  const entry = { name, sets: [[10,12],[6,15],[6,15]], weights: [130,200,200], warmups: [], rest: 90 };
+  const program = programWorkouts({ program_builder: { version: 2, workouts: { [id]: { exercises: [entry] } } } });
+  const exercises = utils.flattenTemplate(program.find(w => w.id === id), {}, { __counts: { [name]: 4 } });
+  assert.deepEqual(plain(workSets(exercises, name).map(s => s.weight)), entry.weights);
+});

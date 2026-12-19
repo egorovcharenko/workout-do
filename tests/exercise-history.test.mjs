@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  inheritedExtraSet,
   mergeTemplateAndSavedSet,
   previousWorkingSet,
   selectWorkingHistorySource,
@@ -125,4 +126,15 @@ test("a completed removed low-row warm-up remains in today's session", () => {
   const saved = { kind: "warmup", reps: 10, completed: true, logged_at: "2026-07-14T15:00:00.000Z" };
 
   assert.equal(shouldKeepRemovedWarmup("Low Row", saved), true);
+});
+
+test("only stale extra pushdown and shrug previews disappear on resume", () => {
+  const extra = { lastReps: 9, reps: null, completed: false };
+  for (const name of ["Cable Shrugs", "Cable Tricep Pushdowns"]) {
+    assert.equal(inheritedExtraSet(name, extra), true);
+    for (const patch of [{ completed: true }, { reps: 11 }, { lastReps: null }, { manualWeight: true }, { rir: 0 }]) {
+      assert.equal(inheritedExtraSet(name, { ...extra, ...patch }), false);
+    }
+  }
+  assert.equal(inheritedExtraSet("Calf Raises", extra), false);
 });

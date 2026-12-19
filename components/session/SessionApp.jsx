@@ -28,7 +28,7 @@ import { GymSession } from "./GymSession";
 import { StatsPane } from "./StatsPane";
 
 import { buildExerciseDurationHistory, estimateExerciseDurationMeta } from "@/lib/legacy/duration-estimates";
-import { mergeTemplateAndSavedSet, shouldKeepRemovedWarmup } from "@/lib/legacy/exercise-history";
+import { inheritedExtraSet, mergeTemplateAndSavedSet, shouldKeepRemovedWarmup } from "@/lib/legacy/exercise-history";
 import { currentExerciseName, savedSetsForExercise } from "@/lib/legacy/exercise-renames";
 import { supportsAddedLoad } from "@/lib/legacy/belt-load";
 import { warn } from "@/lib/log";
@@ -208,7 +208,7 @@ function App() { const [workoutId, setWorkoutId] = useState(() => { const fromUr
                 const ss = savedWorking[i];
                 if (ts) {
                   mergedWorking.push(mergeTemplateAndSavedSet(ex.name, ts, ss));
-                } else {
+                } else if (!inheritedExtraSet(ex.name, ss)) {
                   mergedWorking.push(ss);
                 }
               }

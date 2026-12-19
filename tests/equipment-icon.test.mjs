@@ -28,7 +28,7 @@ test("saved Speediance lifts retain sets and order without borrowing barbell loa
     assert.deepEqual(lift.defaultWork, [null,null,null,null]);
     assert.equal(lift.loadProgression, undefined);
     assert.equal(cableMode(name), "barbell");
-    assert.equal(setupFor(lift), "Floor · long bar");
+    assert.equal(setupFor(lift), name === "Cable Shrugs" ? "Floor · dual handles" : "Floor · long bar");
   }
 });
 
