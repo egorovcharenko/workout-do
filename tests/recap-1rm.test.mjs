@@ -263,3 +263,13 @@ test('all-time trends merge pre- and post-rename rows under the current name', (
   assert.deepEqual(Object.keys(trends), ['Cable Hammer Curls']);
   assert.equal(trends['Cable Hammer Curls'].length, 2);
 });
+
+test('Home sparklines connect three-day gaps, break at four days and resume afterward', () => {
+  const dates = ['2026-10-29', '2026-11-01', '2026-11-05', '2026-11-06'];
+  const history = dates.map((date, i) => session(String(i), date, [row(135 + i, 6)]));
+  const html = renderLatestWorkoutRecap(history, [], dates.at(-1));
+  const paths = [...html.matchAll(/<path d="([^"]+)"/g)];
+  assert.equal(paths.length, 3);
+  for (const [, path] of paths) assert.deepEqual(path.match(/[ML]/g), ['M','L','M','L']);
+  assert.equal((html.match(/<circle /g) || []).length, 12);
+});

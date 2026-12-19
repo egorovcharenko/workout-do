@@ -11,6 +11,8 @@ const shortDate = timestamp => new Date(timestamp).toLocaleDateString('en-US', {
   month: 'short', day: 'numeric', timeZone: 'UTC',
 });
 
+const MAX_GAP_MS = 3 * 24 * 60 * 60 * 1000;
+
 // Share calendar positions across lifts, with a separate vertical scale per metric.
 function sparkline(points, field, label, unit, tone, domain) {
   const data = points?.filter(p => Number.isFinite(p[field]) && p[field] > 0 && Number.isFinite(Date.parse(p.date)));
@@ -23,7 +25,10 @@ function sparkline(points, field, label, unit, tone, domain) {
     x: domain.end === domain.start ? 50 : 100 * (Date.parse(point.date) - domain.start) / (domain.end - domain.start),
     y: 16 - (values[i] - (min + max) / 2) * 24 / range,
   }));
-  const path = coords.map(({x, y}, i) => (i ? 'L' : 'M') + x.toFixed(3) + ',' + y.toFixed(2)).join(' ');
+  const path = coords.map(({x, y}, i) => {
+    const connect = i > 0 && Date.parse(data[i].date) - Date.parse(data[i - 1].date) <= MAX_GAP_MS;
+    return (connect ? 'L' : 'M') + x.toFixed(3) + ',' + y.toFixed(2);
+  }).join(' ');
   const change = Math.round((last / first - 1) * 1000) / 10;
   const direction = change > 0 ? 'gain' : change < 0 ? 'loss' : 'flat';
   const comparison = data.length === 1 ? 'First log' : (change > 0 ? '+' : '') + fmt(change) + '%';
